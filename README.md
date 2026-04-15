@@ -1,8 +1,10 @@
 # PicknDrop
 
-Peer-to-peer vehicle rental platform built to solve a practical problem in India: finding reliable rental options with a smooth digital flow, transparent process, and trustworthy users.
+PicknDrop is a full-stack peer-to-peer vehicle rental platform that helps people in India rent vehicles from verified local owners through a secure, transparent, and fully digital flow.
 
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react) ![Node.js](https://img.shields.io/badge/Node.js-18+-green?logo=node.js) ![MongoDB](https://img.shields.io/badge/MongoDB-Latest-13AA52?logo=mongodb) ![License](https://img.shields.io/badge/License-MIT-blue)
+
+Users can discover vehicles, book and pay online, request extensions, and complete handoff/return workflows. Owners can manage listings and bookings from their dashboard, while admins moderate trust and platform quality through KYC and approval controls.
 
 ## Why This Project Exists
 
