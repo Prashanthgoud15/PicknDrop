@@ -1,0 +1,45 @@
+# Environment variables (CRITICAL - never commit)
+.env
+.env.local
+.env.*.local
+.env.production
+
+# Dependency directories
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+.History/
+
+# Build outputs
+build/
+dist/
+dist-ssr/
+*.local
+.cache/
+
+# Logs
+logs/
+*.log
+
+# OS-specific
+.DS_Store
+Thumbs.db
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Uploads (usually contains user-generated content)
+backend/uploads/
