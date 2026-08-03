@@ -90,6 +90,3 @@ This project strengthened my end-to-end product engineering skills in ways recru
 
 In short, PicknDrop is not just a CRUD demo. It is a problem-driven full-stack product with real workflow complexity, security considerations, and user trust built into the core architecture.
 
-## License
-
-MIT. See [LICENSE](LICENSE).
