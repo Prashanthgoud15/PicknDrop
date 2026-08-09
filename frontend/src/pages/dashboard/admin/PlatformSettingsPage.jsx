@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { adminAPI } from '../../../api/services';
 import toast from 'react-hot-toast';
@@ -38,6 +38,17 @@ const PlatformSettingsPage = () => {
     );
     const [savingPolicy, setSavingPolicy] = useState(false);
 
+    useEffect(() => {
+        adminAPI.getPublicStats()
+            .then((res) => {
+                const commissionRate = res.data?.data?.commissionRate;
+                if (Number.isFinite(commissionRate)) {
+                    setCommission(Math.round(commissionRate * 100));
+                }
+            })
+            .catch(() => { });
+    }, []);
+
     const savePolicies = async () => {
         if (cancellationWindow < 1) { toast.error('Cancellation window must be at least 1 hour'); return; }
         if (maxDuration < 1) { toast.error('Max duration must be at least 1 day'); return; }
@@ -61,10 +72,10 @@ const PlatformSettingsPage = () => {
     ];
 
     const saveCommission = async () => {
-        if (commission < 0 || commission > 50) { toast.error('Commission must be 0–50%'); return; }
+        if (!Number.isFinite(commission) || commission < 0 || commission > 50) { toast.error('Commission must be 0–50%'); return; }
         setSaving(true);
         try {
-            await adminAPI.updateCommission({ commissionRate: commission / 100 });
+            await adminAPI.updateCommission({ commission });
             toast.success('Commission rate updated!');
         } catch (err) {
             toast.error(err?.response?.data?.message || 'Failed to save');

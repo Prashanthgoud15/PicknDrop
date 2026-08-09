@@ -6,6 +6,10 @@ const Review = require('../models/Review');
 const catchAsync = require('../utils/catchAsync');
 const AppError = require('../utils/AppError');
 const { sendSuccess } = require('../utils/apiResponse');
+const {
+    getPlatformCommissionPercent,
+    setPlatformCommissionPercent,
+} = require('../services/platformSettings');
 
 // ------- ADMIN DASHBOARD STATS -------
 exports.getDashboardStats = catchAsync(async (req, res, next) => {
@@ -26,8 +30,9 @@ exports.getDashboardStats = catchAsync(async (req, res, next) => {
     ]);
 
     const totalRevenue = allPayments.reduce((sum, p) => sum + p.amount, 0);
-    const commissionRate = parseFloat(process.env.PLATFORM_COMMISSION || 10) / 100;
-    const platformRevenue = totalRevenue * commissionRate;
+    const paidBookings = await Booking.find({ paymentStatus: 'paid' }).select('platformFee');
+    const platformRevenue = paidBookings.reduce((sum, booking) => sum + (booking.platformFee || 0), 0);
+    const commissionPercent = await getPlatformCommissionPercent();
 
     // Monthly booking trend (last 6 months)
     const sixMonthsAgo = new Date();
@@ -63,6 +68,8 @@ exports.getDashboardStats = catchAsync(async (req, res, next) => {
         vehicles: { total: totalVehicles, pending: pendingVehicles },
         bookings: { total: totalBookings, active: activeBookings },
         revenue: { total: totalRevenue, platform: platformRevenue },
+        commissionRate: commissionPercent / 100,
+        commissionPercent,
         bookingTrend,
     });
 });
@@ -194,12 +201,22 @@ exports.getAllPayments = catchAsync(async (req, res, next) => {
 
 // ------- UPDATE COMMISSION RATE -------
 exports.updateCommission = (req, res) => {
-    const { commission } = req.body;
-    if (commission < 0 || commission > 50) {
+    const rawCommission = req.body.commission ?? req.body.commissionRate;
+    const commission = Number(rawCommission);
+    if (!Number.isFinite(commission) || commission < 0 || commission > 50) {
         return res.status(400).json({ success: false, message: 'Commission must be between 0 and 50%' });
     }
-    process.env.PLATFORM_COMMISSION = commission.toString();
-    sendSuccess(res, 200, `Platform commission updated to ${commission}%`, { commission });
+    setPlatformCommissionPercent(commission, req.user?._id)
+        .then(() => {
+            process.env.PLATFORM_COMMISSION = commission.toString();
+            sendSuccess(res, 200, `Platform commission updated to ${commission}%`, {
+                commission,
+                commissionRate: commission / 100,
+            });
+        })
+        .catch(() => {
+            res.status(500).json({ success: false, message: 'Failed to persist commission settings' });
+        });
 };
 
 // ------- GET LATE RETURN POLICY -------
@@ -348,6 +365,7 @@ exports.getPublicStats = catchAsync(async (req, res, next) => {
         totalUsers,
         citiesList,
         avgRating,
+        commissionPercent,
     ] = await Promise.all([
         Booking.countDocuments({ bookingStatus: 'completed' }),
         Vehicle.countDocuments({ isApproved: true }),
@@ -357,6 +375,7 @@ exports.getPublicStats = catchAsync(async (req, res, next) => {
             { $group: { _id: null, avgRating: { $avg: '$rating' } } },
             { $project: { avgRating: { $round: ['$avgRating', 1] }, _id: 0 } },
         ]),
+        getPlatformCommissionPercent(),
     ]);
 
     const stats = {
@@ -365,6 +384,8 @@ exports.getPublicStats = catchAsync(async (req, res, next) => {
         totalUsers: totalUsers,
         citiesServed: citiesList.filter(c => c).length,
         avgRating: avgRating[0]?.avgRating || 4.9,
+        commissionRate: commissionPercent / 100,
+        commissionPercent,
     };
 
     sendSuccess(res, 200, 'Public stats', stats);

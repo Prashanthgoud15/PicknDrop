@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
-import { vehicleAPI, bookingAPI, reviewAPI } from '../api/services';
+import { vehicleAPI, bookingAPI, reviewAPI, adminAPI } from '../api/services';
 import { useAuth } from '../context/AuthContext';
 import Loader from '../components/Loader';
 import PaymentModal from '../components/PaymentModal';
@@ -39,6 +39,7 @@ export default function VehicleDetailPage() {
     const [pendingBooking, setPendingBooking] = useState(null);
     const [reviews, setReviews] = useState([]);
     const [reviewsLoading, setReviewsLoading] = useState(true);
+    const [commissionRate, setCommissionRate] = useState(0.1);
     // Hold-status: whether another user has this vehicle reserved during payment
     const [holdStatus, setHoldStatus] = useState(null); // { isHeld, isOwnHold, minsLeft, secsLeft, expiresAt }
     const [holdCountdown, setHoldCountdown] = useState(0);
@@ -57,6 +58,17 @@ export default function VehicleDetailPage() {
             .catch(() => { })
             .finally(() => setReviewsLoading(false));
     }, [id]);
+
+    useEffect(() => {
+        adminAPI.getPublicStats()
+            .then((res) => {
+                const rate = res.data?.data?.commissionRate;
+                if (Number.isFinite(rate)) {
+                    setCommissionRate(rate);
+                }
+            })
+            .catch(() => { });
+    }, []);
 
     // ── Fetch & poll hold status every 20s ────────────────────────────────
     useEffect(() => {
@@ -89,7 +101,7 @@ export default function VehicleDetailPage() {
         const end = new Date(endDate); end.setHours(23, 59, 59, 999);
         const days = Math.max(1, Math.ceil((end - start) / 86400000));
         const base = days * (vehicle.pricePerDay || vehicle.pricePerHour * 24 || 0);
-        const fee = Math.round(base * 0.1);
+        const fee = Math.round(base * commissionRate);
         return { days, base, fee, total: base + fee };
     };
 
@@ -175,7 +187,7 @@ export default function VehicleDetailPage() {
 
                         {/* Gallery */}
                         <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-                            <div className="aspect-[16/9] bg-gray-100 relative">
+                            <div className="aspect-video bg-gray-100 relative">
                                 {imgs[activeImage] ? (
                                     <img src={imgs[activeImage]} alt={vehicle.vehicleName} className="w-full h-full object-cover" />
                                 ) : (
@@ -229,8 +241,8 @@ export default function VehicleDetailPage() {
                                 <div className="flex items-center gap-2 mb-5">
                                     <Stars rating={vehicle.averageRating} />
                                     <span className="text-sm font-bold text-gray-900">{vehicle.averageRating}</span>
-                                    {vehicle.totalRatings > 0 && (
-                                        <span className="text-xs text-gray-400">({vehicle.totalRatings} reviews)</span>
+                                    {(vehicle.totalReviews || vehicle.totalRatings) > 0 && (
+                                        <span className="text-xs text-gray-400">({vehicle.totalReviews || vehicle.totalRatings} reviews)</span>
                                     )}
                                 </div>
                             )}
@@ -314,7 +326,7 @@ export default function VehicleDetailPage() {
                                             <span className="font-semibold">₹{base}</span>
                                         </div>
                                         <div className="flex justify-between text-sm">
-                                            <span className="text-gray-600">Service fee (10%)</span>
+                                            <span className="text-gray-600">Service fee ({Math.round(commissionRate * 100)}%)</span>
                                             <span className="font-semibold">₹{fee}</span>
                                         </div>
                                         <div className="flex justify-between text-sm font-black pt-2 border-t border-gray-200">
@@ -413,7 +425,7 @@ export default function VehicleDetailPage() {
                                 <div key={r._id} className="border-b border-slate-100 pb-5 last:border-0 last:pb-0">
                                     <div className="flex items-start gap-3">
                                         {/* Avatar */}
-                                        <div className="w-10 h-10 rounded-full bg-slate-200 overflow-hidden flex-shrink-0">
+                                        <div className="w-10 h-10 rounded-full bg-slate-200 overflow-hidden shrink-0">
                                             {r.userId?.profileImage
                                                 ? <img src={r.userId.profileImage} alt="" className="w-full h-full object-cover" />
                                                 : <div className="w-full h-full flex items-center justify-center text-lg font-bold text-slate-600">{r.userId?.name?.[0]?.toUpperCase() || '?'}</div>}

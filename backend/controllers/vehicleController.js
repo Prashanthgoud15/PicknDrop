@@ -65,9 +65,9 @@ exports.getAllVehicles = catchAsync(async (req, res, next) => {
 
     // Price range
     if (minPrice || maxPrice) {
-        filter.pricePerHour = {};
-        if (minPrice) filter.pricePerHour.$gte = parseFloat(minPrice);
-        if (maxPrice) filter.pricePerHour.$lte = parseFloat(maxPrice);
+        filter.pricePerDay = {};
+        if (minPrice) filter.pricePerDay.$gte = parseFloat(minPrice);
+        if (maxPrice) filter.pricePerDay.$lte = parseFloat(maxPrice);
     }
 
     // Text search on name, brand, description, city, state, pincode, address
@@ -118,8 +118,8 @@ exports.getAllVehicles = catchAsync(async (req, res, next) => {
 
     // Sort
     const sortOptions = {};
-    if (sortBy === 'price') sortOptions.pricePerHour = order === 'asc' ? 1 : -1;
-    else if (sortBy === 'rating') sortOptions.averageRating = order === 'asc' ? 1 : -1;
+    if (['price', 'pricePerDay', 'pricePerHour'].includes(sortBy)) sortOptions.pricePerDay = order === 'asc' ? 1 : -1;
+    else if (['rating', 'averageRating'].includes(sortBy)) sortOptions.averageRating = order === 'asc' ? 1 : -1;
     else sortOptions.createdAt = -1;
 
     const skip = (parseInt(page) - 1) * parseInt(limit);

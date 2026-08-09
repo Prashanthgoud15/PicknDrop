@@ -31,10 +31,20 @@ const PaymentsPage = () => {
     const [statusFilter, setStatusFilter] = useState('all');
     const [refunding, setRefunding] = useState(null);
     const [releasing, setReleasing] = useState(null);
+    const [commissionRate, setCommissionRate] = useState(0.1);
 
     useEffect(() => {
-        adminAPI.getPayments()
-            .then(res => setPayments(res.data.data?.payments || res.data.data || []))
+        Promise.all([
+            adminAPI.getPayments(),
+            adminAPI.getPublicStats(),
+        ])
+            .then(([paymentsRes, statsRes]) => {
+                setPayments(paymentsRes.data.data?.payments || paymentsRes.data.data || []);
+                const rate = statsRes.data?.data?.commissionRate;
+                if (Number.isFinite(rate)) {
+                    setCommissionRate(rate);
+                }
+            })
             .catch(() => toast.error('Failed to load payments'))
             .finally(() => setLoading(false));
     }, []);
@@ -100,7 +110,7 @@ const PaymentsPage = () => {
     });
 
     const totalRevenue = payments.filter(p => p.status === 'paid').reduce((s, p) => s + (p.amount || 0), 0);
-    const platformShare = totalRevenue * 0.1;
+    const platformShare = totalRevenue * commissionRate;
 
     if (loading) return (
         <div className="flex items-center justify-center py-32">
@@ -124,7 +134,7 @@ const PaymentsPage = () => {
                     <p className="text-2xl font-black">{formatCurr(totalRevenue)}</p>
                 </div>
                 <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
-                    <p className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-1">Platform Revenue (10%)</p>
+                    <p className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-1">Platform Revenue ({Math.round(commissionRate * 100)}%)</p>
                     <p className="text-2xl font-black text-slate-900">{formatCurr(platformShare)}</p>
                 </div>
                 <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
@@ -178,7 +188,7 @@ const PaymentsPage = () => {
                                     <motion.tr key={p._id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: i * 0.015 }}
                                         className="hover:bg-slate-50/50 transition-colors">
                                         <td className="px-5 py-3">
-                                            <p className="text-[11px] font-mono text-slate-500 truncate max-w-[120px]">{p.razorpayPaymentId || p._id?.slice(-8) || '—'}</p>
+                                            <p className="text-[11px] font-mono text-slate-500 truncate max-w-30">{p.razorpayPaymentId || p._id?.slice(-8) || '—'}</p>
                                         </td>
                                         <td className="px-5 py-3">
                                             <p className="text-sm font-bold text-slate-900">{p.userId?.name || '—'}</p>

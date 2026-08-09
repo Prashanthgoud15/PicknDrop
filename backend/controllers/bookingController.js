@@ -4,6 +4,8 @@ const catchAsync = require('../utils/catchAsync');
 const AppError = require('../utils/AppError');
 const { sendSuccess } = require('../utils/apiResponse');
 const { sendBookingConfirmationEmail, sendBookingStatusEmail, sendRenterCancellationEmail, sendReturnRequestEmail, sendBookingCompletedEmail } = require('../services/emailService');
+const { getPlatformCommissionRate } = require('../services/platformSettings');
+const { findCapturedBookingPayment, refundCapturedPayment } = require('../services/paymentSettlement');
 
 const calculateLateFine = ({ actualReturn, scheduledEnd, pricePerHour = 0, pricePerDay = 0 }) => {
     const graceMinutes = Math.max(0, parseInt(process.env.LATE_RETURN_GRACE_MINUTES || '15', 10));
@@ -28,11 +30,10 @@ const calculateLateFine = ({ actualReturn, scheduledEnd, pricePerHour = 0, price
     return { lateHours, lateFineAmount: Math.round(cappedFine), graceMinutes };
 };
 
-const calculateBookingAmounts = ({ startDate, endDate, pricePerHour = 0, pricePerDay = 0 }) => {
+const calculateBookingAmounts = ({ startDate, endDate, pricePerHour = 0, pricePerDay = 0, commissionRate = 0.1 }) => {
     const hours = Math.ceil((endDate - startDate) / (1000 * 60 * 60));
     const days = Math.ceil(hours / 24);
     const baseAmount = (days >= 1 && pricePerDay) ? days * pricePerDay : hours * pricePerHour;
-    const commissionRate = parseFloat(process.env.PLATFORM_COMMISSION || 10) / 100;
     const platformFee = Math.round(baseAmount * commissionRate);
     const totalAmount = baseAmount + platformFee;
 
@@ -68,6 +69,8 @@ exports.createBooking = catchAsync(async (req, res, next) => {
     if (vehicle.ownerId.toString() === req.user._id.toString()) {
         return next(new AppError('You cannot book your own vehicle', 400));
     }
+
+    const commissionRate = await getPlatformCommissionRate();
 
     const qStart = new Date(startDate);
     const qEnd = new Date(endDate);
@@ -127,7 +130,6 @@ exports.createBooking = catchAsync(async (req, res, next) => {
         baseAmount = hours * vehicle.pricePerHour;
     }
 
-    const commissionRate = parseFloat(process.env.PLATFORM_COMMISSION || 10) / 100;
     const platformFee = Math.round(baseAmount * commissionRate);
     const totalAmount = baseAmount + platformFee;
 
@@ -220,6 +222,10 @@ exports.updateBookingStatus = catchAsync(async (req, res, next) => {
         return next(new AppError('Invalid status. Use approved, rejected, or active', 400));
     }
 
+    if (status !== 'rejected' && booking.paymentStatus !== 'paid') {
+        return next(new AppError('Payment must be completed before updating the booking status.', 400));
+    }
+
     // Already finalized
     if (['cancelled', 'completed'].includes(booking.bookingStatus)) {
         return next(new AppError('Cannot update a finalized booking', 400));
@@ -263,6 +269,16 @@ exports.cancelBooking = catchAsync(async (req, res, next) => {
         return next(new AppError('This booking is already finalized', 400));
     }
 
+    let refundedPayment = null;
+    if (booking.paymentStatus === 'paid') {
+        const payment = await findCapturedBookingPayment(booking._id);
+        if (!payment) {
+            return next(new AppError('Paid booking payment record was not found', 404));
+        }
+        await refundCapturedPayment(payment);
+        refundedPayment = payment;
+    }
+
     // Save old status BEFORE mutating, so we can check if dates need unblocking
     const wasApproved = ['approved', 'active'].includes(booking.bookingStatus);
 
@@ -270,6 +286,15 @@ exports.cancelBooking = catchAsync(async (req, res, next) => {
     booking.cancellationReason = reason;
     booking.cancelledBy = req.user.role;
     booking.cancelledAt = new Date();
+    if (refundedPayment) {
+        booking.paymentStatus = 'refunded';
+        booking.payout = booking.payout || {};
+        booking.payout.status = 'not_eligible';
+        booking.payout.releasedAmount = 0;
+        booking.payout.releasedAt = null;
+        booking.payout.releasedBy = null;
+        booking.payout.releaseNote = '';
+    }
 
     // Remove blocked dates from vehicle if booking was already approved
     if (wasApproved) {
@@ -463,11 +488,14 @@ exports.respondExtensionRequest = catchAsync(async (req, res, next) => {
     }
 
     const oldTotal = booking.totalAmount;
+    const priorEndDate = booking.endDate;
+    const commissionRate = await getPlatformCommissionRate();
     const amounts = calculateBookingAmounts({
         startDate: booking.startDate,
         endDate: newEnd,
         pricePerHour: booking.vehicleId?.pricePerHour,
         pricePerDay: booking.vehicleId?.pricePerDay,
+        commissionRate,
     });
 
     booking.endDate = newEnd;
@@ -481,7 +509,7 @@ exports.respondExtensionRequest = catchAsync(async (req, res, next) => {
     booking.extensionRequest.status = 'approved';
     booking.extensionRequest.reviewedAt = new Date();
     booking.extensionRequest.reviewerNote = reviewerNote || 'Approved by renter';
-    booking.extensionRequest.previousEndDate = booking.extensionRequest.previousEndDate || booking.endDate;
+    booking.extensionRequest.previousEndDate = booking.extensionRequest.previousEndDate || priorEndDate;
     booking.extensionRequest.additionalAmount = Math.max(0, amounts.totalAmount - oldTotal);
     booking.extensionRequest.paymentStatus = booking.extensionRequest.additionalAmount > 0 ? 'pending' : 'not_required';
     booking.extensionRequest.paymentOrderId = '';
@@ -584,6 +612,9 @@ exports.completeBooking = catchAsync(async (req, res, next) => {
     }
     if (!['approved', 'confirmed', 'active', 'overdue'].includes(booking.bookingStatus)) {
         return next(new AppError(`Cannot complete a booking with status: "${booking.bookingStatus}". Must be approved first.`, 400));
+    }
+    if (booking.paymentStatus !== 'paid') {
+        return next(new AppError('Only paid bookings can be completed', 400));
     }
     
     // Check if return request has been marked pending by buyer (unless admin)

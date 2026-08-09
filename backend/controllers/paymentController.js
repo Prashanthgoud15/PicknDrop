@@ -5,6 +5,7 @@ const Booking = require('../models/Booking');
 const catchAsync = require('../utils/catchAsync');
 const AppError = require('../utils/AppError');
 const { sendSuccess } = require('../utils/apiResponse');
+const { refundCapturedPayment } = require('../services/paymentSettlement');
 const {
     sendBookingConfirmationEmail,
     sendRenterBookingConfirmedEmail,
@@ -24,6 +25,12 @@ exports.createOrder = catchAsync(async (req, res, next) => {
     if (!booking) return next(new AppError('Booking not found', 404));
     if (booking.userId._id.toString() !== req.user._id.toString()) {
         return next(new AppError('Unauthorized', 403));
+    }
+    if (booking.bookingStatus !== 'pending' || booking.paymentStatus !== 'pending') {
+        return next(new AppError('This booking is no longer available for payment', 400));
+    }
+    if (booking.paymentDeadline && booking.paymentDeadline <= new Date()) {
+        return next(new AppError('This booking has expired. Please create a new booking.', 400));
     }
     if (booking.paymentStatus === 'paid') {
         return next(new AppError('This booking is already paid', 400));
@@ -141,6 +148,9 @@ exports.createExtensionOrder = catchAsync(async (req, res, next) => {
 // ------- VERIFY PAYMENT (After Razorpay callback) -------
 exports.verifyPayment = catchAsync(async (req, res, next) => {
     const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
+    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+        return next(new AppError('Missing payment verification fields', 400));
+    }
 
     // Validate signature
     const expectedSignature = crypto
@@ -152,31 +162,50 @@ exports.verifyPayment = catchAsync(async (req, res, next) => {
         return next(new AppError('Payment verification failed. Invalid signature.', 400));
     }
 
-    // Update payment record
-    const payment = await Payment.findOneAndUpdate(
-        { razorpayOrderId: razorpay_order_id },
-        {
-            razorpayPaymentId: razorpay_payment_id,
-            razorpaySignature: razorpay_signature,
-            status: 'paid',
-        },
-        { new: true }
-    );
-
+    const payment = await Payment.findOne({ razorpayOrderId: razorpay_order_id });
     if (!payment) {
         return next(new AppError('Payment record not found', 404));
+    }
+    if (payment.userId.toString() !== req.user._id.toString()) {
+        return next(new AppError('Unauthorized', 403));
+    }
+
+    const booking = await Booking.findById(payment.bookingId)
+        .populate('userId', 'name email phone')
+        .populate('renterId', 'name email phone')
+        .populate('vehicleId', 'vehicleName brand pricePerHour pricePerDay availabilityDates');
+    if (!booking) {
+        return next(new AppError('Booking not found for payment', 404));
     }
 
     const paymentType = payment?.notes?.paymentType || 'booking_initial';
 
+    if (payment.status === 'paid') {
+        return sendSuccess(res, 200, 'Payment already verified', { booking, payment });
+    }
+
+    if (booking.userId._id.toString() !== req.user._id.toString()) {
+        return next(new AppError('Unauthorized', 403));
+    }
+
+    payment.razorpayPaymentId = razorpay_payment_id;
+    payment.razorpaySignature = razorpay_signature;
+
     if (paymentType === 'extension_topup') {
-        const booking = await Booking.findById(payment.bookingId)
-            .populate('userId', 'name email')
-            .populate('renterId', 'name email')
-            .populate('vehicleId', 'vehicleName brand');
-        if (!booking) {
-            return next(new AppError('Booking not found for extension payment', 404));
+        if (booking.bookingStatus === 'cancelled') {
+            return next(new AppError('This booking has already been cancelled', 400));
         }
+        if (booking.extensionRequest?.status !== 'approved') {
+            return next(new AppError('Extension is not approved yet', 400));
+        }
+
+        const additionalAmount = booking.extensionRequest?.additionalAmount || 0;
+        if (additionalAmount <= 0) {
+            return next(new AppError('No extension payment required for this booking', 400));
+        }
+
+        payment.status = 'paid';
+        await payment.save();
 
         booking.extensionRequest = booking.extensionRequest || {};
         booking.extensionRequest.paymentStatus = 'paid';
@@ -223,75 +252,131 @@ exports.verifyPayment = catchAsync(async (req, res, next) => {
         return sendSuccess(res, 200, 'Extension payment successful.', { booking, payment });
     }
 
-    // Update booking payment status & confirm booking; clear hold deadline
-    const booking = await Booking.findByIdAndUpdate(
-        payment.bookingId,
+    if (booking.bookingStatus !== 'pending' || booking.paymentStatus !== 'pending') {
+        return next(new AppError('This booking is no longer available for confirmation', 400));
+    }
+    if (booking.paymentDeadline && booking.paymentDeadline <= new Date()) {
+        await refundCapturedPayment(payment).catch(() => {});
+        booking.paymentStatus = 'refunded';
+        booking.bookingStatus = 'cancelled';
+        booking.cancellationReason = 'Payment window expired before confirmation';
+        booking.cancelledBy = 'system';
+        booking.cancelledAt = new Date();
+        booking.payout = booking.payout || {};
+        booking.payout.status = 'not_eligible';
+        booking.payout.releasedAmount = 0;
+        booking.payout.releasedAt = null;
+        booking.payout.releasedBy = null;
+        booking.payout.releaseNote = '';
+        await booking.save();
+        return next(new AppError('This booking has expired. Please create a new booking.', 400));
+    }
+
+    const conflictingSlot = await require('../models/Vehicle').findOneAndUpdate(
         {
-            paymentStatus: 'paid',
-            bookingStatus: 'approved',
-            paymentDeadline: null,
-            payout: {
-                status: 'held',
-                releasedAmount: 0,
-                releasedAt: null,
-                releasedBy: null,
-                releaseNote: '',
+            _id: booking.vehicleId._id,
+            availabilityDates: {
+                $not: {
+                    $elemMatch: {
+                        startDate: { $lte: booking.endDate },
+                        endDate: { $gte: booking.startDate },
+                    },
+                },
+            },
+        },
+        {
+            $push: {
+                availabilityDates: {
+                    startDate: booking.startDate,
+                    endDate: booking.endDate,
+                    bookingId: booking._id,
+                },
             },
         },
         { new: true }
-    )
+    );
+
+    if (!conflictingSlot) {
+        await refundCapturedPayment(payment).catch(() => {});
+        booking.paymentStatus = 'refunded';
+        booking.bookingStatus = 'cancelled';
+        booking.cancellationReason = 'Vehicle became unavailable before payment confirmation';
+        booking.cancelledBy = 'system';
+        booking.cancelledAt = new Date();
+        booking.payout = booking.payout || {};
+        booking.payout.status = 'not_eligible';
+        booking.payout.releasedAmount = 0;
+        booking.payout.releasedAt = null;
+        booking.payout.releasedBy = null;
+        booking.payout.releaseNote = '';
+        await booking.save();
+        return next(new AppError('Vehicle is no longer available for the selected dates.', 409));
+    }
+
+    payment.status = 'paid';
+    await payment.save();
+
+    booking.paymentStatus = 'paid';
+    booking.bookingStatus = 'approved';
+    booking.paymentDeadline = null;
+    booking.payout = {
+        status: 'held',
+        releasedAmount: 0,
+        releasedAt: null,
+        releasedBy: null,
+        releaseNote: '',
+    };
+    await booking.save();
+
+    const populatedBooking = await Booking.findById(booking._id)
         .populate('vehicleId')
         .populate('userId')
         .populate('renterId', 'name email phone');
 
-    // Block vehicle dates
-    await require('../models/Vehicle').findByIdAndUpdate(booking.vehicleId._id, {
-        $push: {
-            availabilityDates: {
-                startDate: booking.startDate,
-                endDate: booking.endDate,
-                bookingId: booking._id,
-            },
-        },
-    });
-
     // Send confirmation email to buyer
     sendBookingConfirmationEmail({
-        to: booking.userId.email,
-        name: booking.userId.name,
-        vehicleName: booking.vehicleId.vehicleName,
-        startDate: booking.startDate,
-        endDate: booking.endDate,
-        totalAmount: booking.totalAmount,
-        bookingId: booking._id,
-        pickupAddress: booking.pickupLocation?.address,
-        renterName: booking.renterId?.name,
-        renterPhone: booking.renterId?.phone,
+        to: populatedBooking.userId.email,
+        name: populatedBooking.userId.name,
+        vehicleName: populatedBooking.vehicleId.vehicleName,
+        startDate: populatedBooking.startDate,
+        endDate: populatedBooking.endDate,
+        totalAmount: populatedBooking.totalAmount,
+        bookingId: populatedBooking._id,
+        pickupAddress: populatedBooking.pickupLocation?.address,
+        renterName: populatedBooking.renterId?.name,
+        renterPhone: populatedBooking.renterId?.phone,
     }).catch(() => { });
 
     // Send booking alert email to renter
-    if (booking.renterId?.email) {
+    if (populatedBooking.renterId?.email) {
         sendRenterBookingConfirmedEmail({
-            to: booking.renterId.email,
-            renterName: booking.renterId.name,
-            buyerName: booking.userId.name,
-            buyerPhone: booking.userId.phone,
-            buyerEmail: booking.userId.email,
-            vehicleName: booking.vehicleId.vehicleName,
-            startDate: booking.startDate,
-            endDate: booking.endDate,
-            totalAmount: booking.totalAmount,
-            baseAmount: booking.baseAmount,
-            pickupAddress: booking.pickupLocation?.address,
-            bookingId: booking._id,
+            to: populatedBooking.renterId.email,
+            renterName: populatedBooking.renterId.name,
+            buyerName: populatedBooking.userId.name,
+            buyerPhone: populatedBooking.userId.phone,
+            buyerEmail: populatedBooking.userId.email,
+            vehicleName: populatedBooking.vehicleId.vehicleName,
+            startDate: populatedBooking.startDate,
+            endDate: populatedBooking.endDate,
+            totalAmount: populatedBooking.totalAmount,
+            baseAmount: populatedBooking.baseAmount,
+            pickupAddress: populatedBooking.pickupLocation?.address,
+            bookingId: populatedBooking._id,
         }).catch(() => { });
     }
 
-    sendSuccess(res, 200, 'Payment successful! Booking confirmed.', { booking, payment });
+    sendSuccess(res, 200, 'Payment successful! Booking confirmed.', { booking: populatedBooking, payment });
 });
 
 // ------- GET PAYMENT BY BOOKING -------
 exports.getPaymentByBooking = catchAsync(async (req, res, next) => {
+    const booking = await Booking.findById(req.params.bookingId).select('userId renterId');
+    if (!booking) return next(new AppError('Booking not found', 404));
+
+    if (req.user.role !== 'admin' && booking.userId.toString() !== req.user._id.toString()) {
+        return next(new AppError('Unauthorized', 403));
+    }
+
     const payment = await Payment.findOne({ bookingId: req.params.bookingId });
     if (!payment) return next(new AppError('Payment not found', 404));
     sendSuccess(res, 200, 'Payment details', { payment });
@@ -313,17 +398,12 @@ exports.refundPayment = catchAsync(async (req, res, next) => {
     }
 
     const refundAmount = amount || payment.amount;
-    const refund = await razorpay.payments.refund(payment.razorpayPaymentId, {
-        amount: Math.round(refundAmount * 100), // paise
-    });
-
-    payment.status = 'refunded';
-    payment.refundId = refund.id;
-    payment.refundAmount = refundAmount;
-    payment.refundedAt = new Date();
-    await payment.save();
+    const refund = await refundCapturedPayment(payment, refundAmount);
 
     booking.paymentStatus = 'refunded';
+    if (booking.bookingStatus !== 'completed') {
+        booking.bookingStatus = 'cancelled';
+    }
     booking.payout = booking.payout || {};
     booking.payout.status = 'not_eligible';
     booking.payout.releasedAmount = 0;

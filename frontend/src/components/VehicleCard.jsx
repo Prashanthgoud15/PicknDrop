@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 
-const VehicleCard = ({ vehicle, index = 0, isHeld = false }) => {
+const VehicleCard = ({ vehicle, isHeld = false }) => {
     if (!vehicle) return null;
 
     const {
@@ -14,6 +14,7 @@ const VehicleCard = ({ vehicle, index = 0, isHeld = false }) => {
         location = {},
         averageRating = 0,
         totalRatings = 0,
+        totalReviews = 0,
         isActive = true,
         fuelType = '',
         seatingCapacity = null,
@@ -47,7 +48,7 @@ const VehicleCard = ({ vehicle, index = 0, isHeld = false }) => {
     return (
         <Link to={`/vehicles/${_id}`} className="group card flex flex-col hover-lift overflow-hidden">
             {/* Image */}
-            <div className="relative aspect-[16/10] bg-gray-100 overflow-hidden">
+            <div className="relative aspect-16/10 bg-gray-100 overflow-hidden">
                 {img ? (
                     <img
                         src={img}
@@ -111,8 +112,8 @@ const VehicleCard = ({ vehicle, index = 0, isHeld = false }) => {
                         <span className="text-sm font-bold text-gray-900">
                             {averageRating > 0 ? averageRating.toFixed(1) : 'New'}
                         </span>
-                        {totalRatings > 0 && (
-                            <span className="text-xs text-gray-400">({totalRatings})</span>
+                        {(totalReviews || totalRatings) > 0 && (
+                            <span className="text-xs text-gray-400">({totalReviews || totalRatings})</span>
                         )}
                     </div>
 
