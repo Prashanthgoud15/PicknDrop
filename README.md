@@ -2,7 +2,7 @@
   <h1>🚗 PickNDrop</h1>
   <h3>Peer-to-Peer Vehicle Rental Marketplace</h3>
   
-  <p>PickNDrop is a full-stack peer-to-peer vehicle rental platform that connects vehicle owners with renters through a digital rental workflow covering vehicle discovery, booking, payments, KYC verification, rental extensions, returns, reviews, and admin moderation.</p>
+  <p>A full-stack platform connecting vehicle owners with renters through a secure digital workflow covering discovery, booking, payments, KYC, and admin moderation.</p>
   
   > **Rent a Vehicle. Go Anywhere.**
 
@@ -14,180 +14,103 @@
 
 ---
 
-## 📖 Project Overview
+## 📖 What is PickNDrop?
 
-PickNDrop provides a multi-role rental marketplace where:
-- **Buyers** discover and book vehicles.
-- **Renters** (vehicle owners) manage listings and rental requests.
-- **Admins** manage KYC, vehicle approvals, payments, refunds, and platform operations.
+PickNDrop is a multi-role rental marketplace that models the complete vehicle rental lifecycle, providing distinct workflows for three types of users:
+
+| 🧑 **Buyer** | 🚗 **Renter** | 🛡️ **Admin** |
+|---|---|---|
+| Discover & book vehicles | List & manage vehicles | Manage KYC & approvals |
+| Pay & manage rentals | Manage requests & returns | Manage payments & payouts |
+| Extensions & reviews | Track earnings | Platform moderation |
 
 ---
 
 ## ✨ Key Features
 
-### 🚗 Vehicle Discovery
-- Vehicle browsing
-- Search/filtering
-- Vehicle details
-- Availability
+| 🚗 **Vehicle Discovery** | 📅 **Booking** | 💳 **Payments** |
+|---|---|---|
+| Search & filtering | Date-based booking | Razorpay integration |
+| Vehicle availability | Conflict prevention | Signature verification |
+| Vehicle details | Booking lifecycle | Refunds & extensions |
 
-### 📅 Booking
-- Date-based bookings
-- Booking lifecycle
-- Overlap prevention
-- Booking status management
+| 📄 **KYC Verification** | 🔄 **Rental Workflow** | 👨‍💼 **Admin Controls** |
+|---|---|---|
+| Document validation | Handoff & return | User management |
+| Cloudinary storage | Extensions | Vehicle approval |
+| Admin review | Completion | KYC & payouts |
 
-### 💳 Payments
-- Razorpay integration
-- Order creation
-- Server-side payment signature verification
-- Payment tracking
-- Refund handling
-- Extension payments
-- Platform commission
-
-### 📄 KYC
-- Document upload
-- File validation
-- Cloudinary storage
-- Admin document review
-- Approval/rejection workflow
-
-### 🔄 Rental Workflow
-- Booking
-- Payment
-- Handoff
-- Active rental
-- Extension
-- Return
-- Completion
-- Admin payout approval
-
-### ⭐ Reviews
-- Reviews
-- Ratings
-- Average rating
-
-### 👨‍💼 Admin
-- User management
-- KYC verification
-- Vehicle approval
-- Booking management
-- Payment/refund management
-- Payout management
-
----
-
-## 👥 User Roles
-
-| Role | Main Responsibilities |
-|------|-----------------------|
-| **Buyer** | Discover vehicles, make bookings, payments, extensions and reviews |
-| **Renter** | List vehicles, manage bookings, handle rental/return workflows and earnings |
-| **Admin** | Manage users, KYC, vehicles, bookings, payments, refunds and payouts |
-
----
-
-## 🔄 Rental Lifecycle
-
-```text
-Vehicle Listing
-      ↓
-Admin Approval
-      ↓
-Vehicle Discovery
-      ↓
-Booking Request
-      ↓
-Razorpay Payment
-      ↓
-Booking Confirmation
-      ↓
-Vehicle Handoff
-      ↓
-Active Rental
-      ↓
-Return
-      ↓
-Admin Review
-      ↓
-Payout Approval
-      ↓
-Completion
-```
+| ⭐ **Reviews & Ratings** | 🔐 **Authentication** | ☁️ **Integrations** |
+|---|---|---|
+| Reviews | JWT + RBAC | Cloudinary |
+| Ratings | Protected routes | Nodemailer |
+| Average ratings | Rate limiting | Razorpay |
 
 ---
 
 ## 🛠️ Tech Stack
 
-**Frontend**  
-React 19 · Vite · Tailwind CSS · Framer Motion · React Router · Axios
+### Frontend
+`React 19` `Vite` `Tailwind CSS` `Framer Motion` `React Router` `Axios`
 
-**Backend**  
-Node.js · Express.js · MongoDB · Mongoose
+### Backend
+`Node.js` `Express.js` `MongoDB` `Mongoose`
 
-**Integrations**  
-Razorpay · Cloudinary · Nodemailer
+### Services
+`Razorpay` `Cloudinary` `Nodemailer`
 
-**Security**  
-JWT · bcrypt · Helmet · CORS · Rate Limiting
-
-**Testing**  
-Jest · MongoDB Memory Server
+### Testing & Security
+`Jest` `MongoDB Memory Server` `JWT` `bcrypt` `Helmet` `CORS` `Rate Limiting`
 
 ---
 
-## ⚙️ Engineering Highlights
+## 🔄 How It Works
 
-- JWT authentication and protected routes
-- Role-based authorization
-- Server-side Razorpay signature verification
-- Booking overlap prevention
-- Refund idempotency
-- Password validation
-- File type and size validation
-- Protected KYC document access
-- API rate limiting
-- Centralized error handling
-- Environment-based secret management
-- Financial state validation
-- Admin-only operational controls
+```text
+LIST  →  APPROVE  →  BOOK  →  PAY  →  RENT  →  RETURN  →  COMPLETE
+```
+PickNDrop models the rental journey as controlled state transitions with role-specific actions at each stage.
 
 ---
 
-## 🧪 Testing
+## 🔐 Engineering & Testing
+
+| Area | Implementation |
+|---|---|
+| **Authentication** | JWT + bcrypt |
+| **Authorization** | Role-based access control (RBAC) |
+| **Payments** | Razorpay server-side signature verification |
+| **Data Integrity** | Booking conflict prevention + refund idempotency |
+| **File Security** | Type/size validation + protected KYC access |
+| **API Security** | Helmet + CORS + rate limiting |
+| **Error Handling** | Centralized async error handling |
+
+<br/>
+
+🧪 **Testing**
 
 **24 / 24 automated tests passing**
 
-Tested areas include:
-- Authentication
-- Password validation
-- Role-based access control
-- Booking conflict prevention
-- Payment signature verification
-- Refund idempotency
-- Admin authorization
+`Auth` · `RBAC` · `Booking Conflicts` · `Payment Verification` · `Refund Idempotency` · `Admin Authorization` · `Password Validation`
 
-Frontend production build verified successfully.
+*Frontend production build verified successfully.*
 
 ---
 
 ## 🏗️ Architecture
 
 ```text
-                    PickNDrop
-                        │
-              ┌─────────┴─────────┐
-              │                   │
-        React Frontend       Express Backend
-              │                   │
-           REST API          ┌─────┴─────┐
-                             │           │
-                          MongoDB   External Services
-                                      │
-                            ┌─────────┼─────────┐
-                            │         │         │
-                         Razorpay Cloudinary Nodemailer
+React + Vite
+      │
+      │ REST / Axios
+      ▼
+Node.js + Express
+      │
+ ┌────┼───────────────┐
+ ▼    ▼               ▼
+MongoDB Razorpay   Cloudinary
+                      │
+                  Nodemailer
 ```
 
 ---
@@ -199,25 +122,19 @@ git clone https://github.com/yourusername/picknddrop.git
 cd picknddrop
 ```
 
-For complete local setup, environment variables, database configuration, third-party services, and troubleshooting, see **[QUICKSTART.md](./QUICKSTART.md)**.
+For complete environment setup, database configuration, third-party services, and troubleshooting, see **[QUICKSTART.md](./QUICKSTART.md)**.
 
 ---
 
 ## 🌐 Demo
 
 **Live Application:** `[Deployment URL Here]`  
-**GitHub Repository:** `[Repository URL Here]`
+**Repository:** `[Repository URL Here]`
 
 > **Note:** Razorpay is currently configured in Test Mode for demonstration purposes.
 
 ---
 
-## 📸 Screenshot
+## 🎯 Project Snapshot
 
-<!-- Add project screenshot/GIF here after deployment -->
-
----
-
-## 🎯 Project Focus
-
-PickNDrop focuses on the trust and coordination challenges of peer-to-peer vehicle rentals through identity verification, controlled booking states, payment verification, rental tracking, return confirmation, and admin moderation.
+PickNDrop combines multi-role authorization, booking state management, payment verification, KYC workflows, file validation, and admin moderation into one full-stack rental marketplace.
