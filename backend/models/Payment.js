@@ -35,7 +35,7 @@ const paymentSchema = new mongoose.Schema(
         },
         status: {
             type: String,
-            enum: ['created', 'paid', 'failed', 'refunded'],
+            enum: ['created', 'paid', 'failed', 'partially_refunded', 'refunded'],
             default: 'created',
         },
         refundId: String,

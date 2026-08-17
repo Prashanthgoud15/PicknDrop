@@ -17,6 +17,9 @@ const refundCapturedPayment = async (payment, refundAmount) => {
     if (!payment) {
         throw new Error('Payment not found');
     }
+    if (payment.status === 'refunded') {
+        throw new Error('Payment is already fully refunded');
+    }
     if (!payment.razorpayPaymentId) {
         throw new Error('Captured payment ID is missing');
     }
@@ -25,13 +28,20 @@ const refundCapturedPayment = async (payment, refundAmount) => {
         ? Number(refundAmount)
         : payment.amount;
 
+    // Prevent refunding more than original amount
+    const alreadyRefunded = payment.refundAmount || 0;
+    if (amountToRefund + alreadyRefunded > payment.amount) {
+        throw new Error('Refund amount exceeds payment amount');
+    }
+
     const refund = await razorpay.payments.refund(payment.razorpayPaymentId, {
         amount: Math.round(amountToRefund * 100),
     });
 
-    payment.status = 'refunded';
+    const totalRefunded = alreadyRefunded + amountToRefund;
+    payment.status = totalRefunded >= payment.amount ? 'refunded' : 'partially_refunded';
     payment.refundId = refund.id;
-    payment.refundAmount = amountToRefund;
+    payment.refundAmount = totalRefunded;
     payment.refundedAt = new Date();
     await payment.save();
 

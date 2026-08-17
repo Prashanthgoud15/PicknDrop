@@ -5,6 +5,7 @@ const catchAsync = require('../utils/catchAsync');
 const AppError = require('../utils/AppError');
 const { sendSuccess, sendError } = require('../utils/apiResponse');
 const { sendWelcomeEmail } = require('../services/emailService');
+const { validatePassword } = require('../utils/passwordValidator');
 
 // ------- Helper: Sign JWT -------
 const signToken = (id) => {
@@ -60,11 +61,8 @@ exports.register = catchAsync(async (req, res, next) => {
     // Check if email already exists
     const existingUser = await User.findOne({ email });
     if (existingUser) {
-        console.log(`❌ Registration failed: Email ${email} already taken`);
         return next(new AppError('An account with this email already exists.', 409));
     }
-
-    console.log(`👤 Creating user: ${name} (${email}) as ${role || 'buyer'}`);
 
     const user = await User.create({
         name,
@@ -85,7 +83,6 @@ exports.register = catchAsync(async (req, res, next) => {
 // ------- LOGIN -------
 exports.login = catchAsync(async (req, res, next) => {
     const { email, password, role } = req.body;
-    console.log(`🔑 Login attempt: ${email} as ${role}`);
 
     // Find user and include password (select: false on model)
     const user = await User.findOne({ email }).select('+password');
@@ -96,7 +93,6 @@ exports.login = catchAsync(async (req, res, next) => {
     }
 
     if (!(await user.comparePassword(password))) {
-        console.log(`❌ Password mismatch for: ${email}`);
         return next(new AppError('Invalid email or password.', 401));
     }
 
@@ -155,6 +151,12 @@ exports.updateProfile = catchAsync(async (req, res, next) => {
 exports.changePassword = catchAsync(async (req, res, next) => {
     const { currentPassword, newPassword } = req.body;
 
+    // Validate new password
+    const pwCheck = validatePassword(newPassword);
+    if (!pwCheck.valid) {
+        return next(new AppError(pwCheck.message, 400));
+    }
+
     const user = await User.findById(req.user._id).select('+password');
 
     if (!(await user.comparePassword(currentPassword))) {
@@ -183,7 +185,7 @@ exports.uploadKYC = catchAsync(async (req, res, next) => {
                 { folder: 'picknddrop/kyc', resource_type: 'auto' },
                 (error, result) => {
                     // clean up temp file regardless
-                    fs.unlink(filePath, () => {});
+                    fs.unlink(filePath, () => { });
                     if (error) return reject(error);
                     resolve(result.secure_url);
                 }
@@ -274,8 +276,10 @@ exports.resetPassword = catchAsync(async (req, res, next) => {
     });
 
     if (!user) return next(new AppError('Reset token is invalid or has expired. Please request a new one.', 400));
-    if (!req.body.password || req.body.password.length < 8) {
-        return next(new AppError('Password must be at least 8 characters.', 400));
+
+    const pwCheck = validatePassword(req.body.password);
+    if (!pwCheck.valid) {
+        return next(new AppError(pwCheck.message, 400));
     }
 
     user.password = req.body.password;

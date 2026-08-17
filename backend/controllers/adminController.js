@@ -345,6 +345,9 @@ exports.releaseRenterPayout = catchAsync(async (req, res, next) => {
     if (payoutAmount > releasableAmount) {
         return next(new AppError('Payout amount cannot exceed renter share (base amount)', 400));
     }
+    if (payoutAmount < releasableAmount) {
+        return next(new AppError(`Partial payouts are not supported. Full payout amount is ₹${releasableAmount}`, 400));
+    }
 
     booking.payout = booking.payout || {};
     booking.payout.status = 'released';

@@ -1,0 +1,55 @@
+FAIL tests/admin.test.js (6.272 s)
+  Admin Endpoints
+    PATCH /api/v1/admin/payouts/:id/release
+      × should release full payout successfully (838 ms)
+      × should reject partial payout (778 ms)
+    POST /api/v1/payments/refund/:id
+      × should process partial refund successfully (761 ms)
+      × should process full refund successfully (760 ms)
+      × should reject duplicate full refund (762 ms)
+
+  ● Admin Endpoints › PATCH /api/v1/admin/payouts/:id/release › should release full payout successfully
+
+    ValidationError: Booking validation failed: payout.status: `pending` is not a valid enum value for path `payout.status`.
+
+      at model.Document.invalidate (node_modules/mongoose/lib/document.js:3387:32)
+      at node_modules/mongoose/lib/document.js:3148:17
+      at node_modules/mongoose/lib/schemaType.js:1443:9
+
+  ● Admin Endpoints › PATCH /api/v1/admin/payouts/:id/release › should reject partial payout
+
+    ValidationError: Booking validation failed: payout.status: `pending` is not a valid enum value for path `payout.status`.
+
+      at model.Document.invalidate (node_modules/mongoose/lib/document.js:3387:32)
+      at node_modules/mongoose/lib/document.js:3148:17
+      at node_modules/mongoose/lib/schemaType.js:1443:9
+
+  ● Admin Endpoints › POST /api/v1/payments/refund/:id › should process partial refund successfully
+
+    ValidationError: Booking validation failed: payout.status: `pending` is not a valid enum value for path `payout.status`.
+
+      at model.Document.invalidate (node_modules/mongoose/lib/document.js:3387:32)
+      at node_modules/mongoose/lib/document.js:3148:17
+      at node_modules/mongoose/lib/schemaType.js:1443:9
+
+  ● Admin Endpoints › POST /api/v1/payments/refund/:id › should process full refund successfully
+
+    ValidationError: Booking validation failed: payout.status: `pending` is not a valid enum value for path `payout.status`.
+
+      at model.Document.invalidate (node_modules/mongoose/lib/document.js:3387:32)
+      at node_modules/mongoose/lib/document.js:3148:17
+      at node_modules/mongoose/lib/schemaType.js:1443:9
+
+  ● Admin Endpoints › POST /api/v1/payments/refund/:id › should reject duplicate full refund
+
+    ValidationError: Booking validation failed: payout.status: `pending` is not a valid enum value for path `payout.status`.
+
+      at model.Document.invalidate (node_modules/mongoose/lib/document.js:3387:32)
+      at node_modules/mongoose/lib/document.js:3148:17
+      at node_modules/mongoose/lib/schemaType.js:1443:9
+
+Test Suites: 1 failed, 1 total
+Tests:       5 failed, 5 total
+Snapshots:   0 total
+Time:        6.342 s, estimated 8 s
+Ran all test suites matching tests/admin.test.js.

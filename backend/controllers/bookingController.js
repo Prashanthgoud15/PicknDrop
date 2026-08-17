@@ -610,13 +610,13 @@ exports.completeBooking = catchAsync(async (req, res, next) => {
     if (renterId !== req.user._id.toString()) {
         return next(new AppError('Only the renter can mark booking as completed', 403));
     }
-    if (!['approved', 'confirmed', 'active', 'overdue'].includes(booking.bookingStatus)) {
+    if (!['approved', 'active', 'overdue'].includes(booking.bookingStatus)) {
         return next(new AppError(`Cannot complete a booking with status: "${booking.bookingStatus}". Must be approved first.`, 400));
     }
     if (booking.paymentStatus !== 'paid') {
         return next(new AppError('Only paid bookings can be completed', 400));
     }
-    
+
     // Check if return request has been marked pending by buyer (unless admin)
     const returnStatus = booking.returnRequest?.status || 'none';
     if (returnStatus !== 'pending' && returnStatus !== 'confirmed' && req.user.role !== 'admin') {

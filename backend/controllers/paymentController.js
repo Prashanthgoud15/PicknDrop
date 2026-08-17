@@ -256,7 +256,7 @@ exports.verifyPayment = catchAsync(async (req, res, next) => {
         return next(new AppError('This booking is no longer available for confirmation', 400));
     }
     if (booking.paymentDeadline && booking.paymentDeadline <= new Date()) {
-        await refundCapturedPayment(payment).catch(() => {});
+        await refundCapturedPayment(payment).catch(() => { });
         booking.paymentStatus = 'refunded';
         booking.bookingStatus = 'cancelled';
         booking.cancellationReason = 'Payment window expired before confirmation';
@@ -297,7 +297,7 @@ exports.verifyPayment = catchAsync(async (req, res, next) => {
     );
 
     if (!conflictingSlot) {
-        await refundCapturedPayment(payment).catch(() => {});
+        await refundCapturedPayment(payment).catch(() => { });
         booking.paymentStatus = 'refunded';
         booking.bookingStatus = 'cancelled';
         booking.cancellationReason = 'Vehicle became unavailable before payment confirmation';
@@ -389,7 +389,10 @@ exports.refundPayment = catchAsync(async (req, res, next) => {
 
     const payment = await Payment.findById(paymentId);
     if (!payment) return next(new AppError('Payment not found', 404));
-    if (payment.status !== 'paid') return next(new AppError('Only paid payments can be refunded', 400));
+    if (payment.status === 'refunded') return next(new AppError('Payment is already fully refunded', 400));
+    if (!['paid', 'partially_refunded'].includes(payment.status)) {
+        return next(new AppError('Only paid or partially refunded payments can be refunded', 400));
+    }
 
     const booking = await Booking.findById(payment.bookingId);
     if (!booking) return next(new AppError('Booking not found for this payment', 404));
@@ -400,17 +403,21 @@ exports.refundPayment = catchAsync(async (req, res, next) => {
     const refundAmount = amount || payment.amount;
     const refund = await refundCapturedPayment(payment, refundAmount);
 
-    booking.paymentStatus = 'refunded';
-    if (booking.bookingStatus !== 'completed') {
-        booking.bookingStatus = 'cancelled';
+    // Reload payment to get updated status from refundCapturedPayment
+    const updatedPayment = await Payment.findById(paymentId);
+    booking.paymentStatus = updatedPayment.status === 'refunded' ? 'refunded' : 'partially_refunded';
+    if (updatedPayment.status === 'refunded') {
+        if (booking.bookingStatus !== 'completed') {
+            booking.bookingStatus = 'cancelled';
+        }
+        booking.payout = booking.payout || {};
+        booking.payout.status = 'not_eligible';
+        booking.payout.releasedAmount = 0;
+        booking.payout.releasedAt = null;
+        booking.payout.releasedBy = null;
+        booking.payout.releaseNote = '';
     }
-    booking.payout = booking.payout || {};
-    booking.payout.status = 'not_eligible';
-    booking.payout.releasedAmount = 0;
-    booking.payout.releasedAt = null;
-    booking.payout.releasedBy = null;
-    booking.payout.releaseNote = '';
     await booking.save();
 
-    sendSuccess(res, 200, 'Refund initiated successfully', { refund, payment });
+    sendSuccess(res, 200, 'Refund initiated successfully', { refund, payment: updatedPayment });
 });

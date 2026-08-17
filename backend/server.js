@@ -35,7 +35,7 @@ app.use(helmet());
 // CORS - Allow requests from frontend
 app.use(
     cors({
-        origin: process.env.CLIENT_URL || 'http://localhost:5173',
+        origin: [process.env.CLIENT_URL, 'http://localhost:5173', 'http://localhost:5174'].filter(Boolean),
         credentials: true,
         methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
         allowedHeaders: ['Content-Type', 'Authorization'],
@@ -72,6 +72,7 @@ app.get('/health', (req, res) => {
         environment: process.env.NODE_ENV,
     });
 });
+app.get('/api/health', (req, res) => { res.json({ status: 'ok', uptime: process.uptime() }); });
 
 // ─────────────────────────────────────────────
 // API ROUTES
@@ -101,25 +102,29 @@ app.use(globalErrorHandler);
 // START SERVER
 // ─────────────────────────────────────────────
 const PORT = process.env.PORT || 5000;
-const server = app.listen(PORT, () => {
-    console.log(`\n🚀 Pick nd Drop Server running in ${process.env.NODE_ENV} mode`);
-    console.log(`📡 API available at: http://localhost:${PORT}${API_VERSION}`);
-    console.log(`❤️  Health check: http://localhost:${PORT}/health\n`);
-    startOverdueScheduler();
-});
+let server;
 
-// Handle unhandled promise rejections
-process.on('unhandledRejection', (err) => {
-    console.error('💥 UNHANDLED REJECTION! Shutting down...', err.name, err.message);
-    stopOverdueScheduler();
-    server.close(() => process.exit(1));
-});
+if (require.main === module) {
+    server = app.listen(PORT, () => {
+        console.log(`\n🚀 Pick nd Drop Server running in ${process.env.NODE_ENV} mode`);
+        console.log(`📡 API available at: http://localhost:${PORT}${API_VERSION}`);
+        console.log(`❤️  Health check: http://localhost:${PORT}/health\n`);
+        startOverdueScheduler();
+    });
 
-// Handle uncaught exceptions
-process.on('uncaughtException', (err) => {
-    console.error('💥 UNCAUGHT EXCEPTION! Shutting down...', err.name, err.message);
-    stopOverdueScheduler();
-    process.exit(1);
-});
+    // Handle unhandled promise rejections
+    process.on('unhandledRejection', (err) => {
+        console.error('💥 UNHANDLED REJECTION! Shutting down...', err.name, err.message);
+        stopOverdueScheduler();
+        server.close(() => process.exit(1));
+    });
+
+    // Handle uncaught exceptions
+    process.on('uncaughtException', (err) => {
+        console.error('💥 UNCAUGHT EXCEPTION! Shutting down...', err.name, err.message);
+        stopOverdueScheduler();
+        process.exit(1);
+    });
+}
 
 module.exports = app;

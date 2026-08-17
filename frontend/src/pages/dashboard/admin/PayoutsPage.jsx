@@ -231,7 +231,7 @@ const PayoutsPage = () => {
                 next.delete(booking._id);
                 return next;
             });
-            toast.success('Payout released');
+            toast.success(`Payout released successfully. The renter's ${formatCurr(amount)} earnings have been approved for settlement.`);
         } catch (err) {
             toast.error(err?.response?.data?.message || 'Failed to release payout');
         } finally {
@@ -270,7 +270,7 @@ const PayoutsPage = () => {
                     : r
             )));
             setSelected(new Set());
-            toast.success(`Released ${releasable.length} payouts successfully`);
+            toast.success(`Released ${releasable.length} payouts successfully. The earnings have been approved for settlement.`);
         } catch (err) {
             toast.error(err?.response?.data?.message || 'Bulk payout release failed');
         } finally {
@@ -327,6 +327,11 @@ const PayoutsPage = () => {
                 <div>
                     <h1 className="text-2xl font-black text-slate-900">Payouts</h1>
                     <p className="text-sm text-slate-500 mt-0.5">Manage renter settlement release and export payout records.</p>
+                    <div className="mt-4 p-3 bg-blue-50 border border-blue-100 rounded-xl">
+                        <p className="text-sm text-blue-800">
+                            <strong>Note:</strong> Payouts are currently recorded and approved within PickNDrop. Actual bank settlement can be integrated in a future production version.
+                        </p>
+                    </div>
                 </div>
                 <div className="flex items-center gap-2">
                     <button
@@ -461,7 +466,7 @@ const PayoutsPage = () => {
                                                         disabled={releasing}
                                                         className="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-700 hover:bg-emerald-200 transition-all disabled:opacity-60"
                                                     >
-                                                        Release
+                                                        Release Payout
                                                     </button>
                                                 ) : null}
                                             </div>

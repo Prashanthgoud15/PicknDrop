@@ -91,13 +91,13 @@ const bookingSchema = new mongoose.Schema(
         },
         paymentStatus: {
             type: String,
-            enum: ['pending', 'paid', 'refunded', 'failed'],
+            enum: ['pending', 'paid', 'partially_refunded', 'refunded', 'failed'],
             default: 'pending',
         },
         cancellationReason: String,
         cancelledBy: {
             type: String,
-            enum: ['buyer', 'renter', 'admin'],
+            enum: ['buyer', 'renter', 'admin', 'system'],
         },
         cancelledAt: Date,
         notes: String,

@@ -20,6 +20,7 @@ export default function ResetPasswordPage() {
         e.preventDefault();
         if (password !== confirm) { toast.error('Passwords do not match'); return; }
         if (password.length < 8) { toast.error('Password must be at least 8 characters'); return; }
+        if (!/\d/.test(password)) { toast.error('Password must contain at least one number'); return; }
 
         setLoading(true);
         try {
@@ -55,7 +56,7 @@ export default function ResetPasswordPage() {
                     <div className="mb-6">
                         <h2 className="text-xl font-black text-slate-900">Set a new password</h2>
                         <p className="text-sm text-slate-500 mt-1">
-                            Your new password must be at least 8 characters.
+                            Your new password must be at least 8 characters and contain a number.
                         </p>
                     </div>
 

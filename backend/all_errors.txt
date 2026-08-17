@@ -1,0 +1,494 @@
+
+> picknddrop-backend@1.0.0 test
+> jest --runInBand --detectOpenHandles
+
+  console.log
+    ✅ MongoDB Connected: ac-hhif7st-shard-00-00.hkxyhzw.mongodb.net
+
+      at log (config/db.js:10:15)
+
+[0mPOST /api/v1/bookings [32m201[0m 49.897 ms - 1029[0m
+[0mPOST /api/v1/bookings [32m201[0m 24.017 ms - 1029[0m
+  console.error
+    ERROR 💥: AppError: This vehicle is temporarily reserved by another user. Please try again in ~10 minute(s).
+        at D:\PickNDrop\p n d\backend\controllers\bookingController.js:117:21
+        at processTicksAndRejections (node:internal/process/task_queues:105:5) {
+      statusCode: 409,
+      status: 'fail',
+      isOperational: true
+    }
+
+    [0m [90m 11 |[39m     [90m// Log error in development[39m
+     [90m 12 |[39m     [36mif[39m (process[33m.[39menv[33m.[39m[33mNODE_ENV[39m [33m===[39m [32m'development'[39m) {
+    [31m[1m>[22m[39m[90m 13 |[39m         console[33m.[39merror([32m'ERROR 💥:'[39m[33m,[39m err)[33m;[39m
+     [90m    |[39m                 [31m[1m^[22m[39m
+     [90m 14 |[39m         [36mreturn[39m res[33m.[39mstatus(err[33m.[39mstatusCode)[33m.[39mjson({
+     [90m 15 |[39m             success[33m:[39m [36mfalse[39m[33m,[39m
+     [90m 16 |[39m             status[33m:[39m err[33m.[39mstatus[33m,[39m[0m
+
+      at error (middleware/errorHandler.js:13:17)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:71:5)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at Function.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:67:12)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at Function.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at node_modules/express/lib/router/index.js:646:15
+      at next (node_modules/express/lib/router/index.js:265:14)
+      at next (node_modules/express/lib/router/route.js:141:14)
+      at next (controllers/bookingController.js:117:16)
+
+[0mPOST /api/v1/bookings [33m409[0m 32.294 ms - 460[0m
+  console.log
+    ✅ MongoDB Connected: ac-hhif7st-shard-00-00.hkxyhzw.mongodb.net
+
+      at log (config/db.js:10:15)
+
+[0mPATCH /api/v1/admin/payouts/6a81fde0984fd995cb159050/release [32m200[0m 59.727 ms - 1037[0m
+  console.error
+    ERROR 💥: AppError: Partial payouts are not supported. Full payout amount is ₹1000
+        at D:\PickNDrop\p n d\backend\controllers\adminController.js:349:21
+        at processTicksAndRejections (node:internal/process/task_queues:105:5) {
+      statusCode: 400,
+      status: 'fail',
+      isOperational: true
+    }
+
+    [0m [90m 11 |[39m     [90m// Log error in development[39m
+     [90m 12 |[39m     [36mif[39m (process[33m.[39menv[33m.[39m[33mNODE_ENV[39m [33m===[39m [32m'development'[39m) {
+    [31m[1m>[22m[39m[90m 13 |[39m         console[33m.[39merror([32m'ERROR 💥:'[39m[33m,[39m err)[33m;[39m
+     [90m    |[39m                 [31m[1m^[22m[39m
+     [90m 14 |[39m         [36mreturn[39m res[33m.[39mstatus(err[33m.[39mstatusCode)[33m.[39mjson({
+     [90m 15 |[39m             success[33m:[39m [36mfalse[39m[33m,[39m
+     [90m 16 |[39m             status[33m:[39m err[33m.[39mstatus[33m,[39m[0m
+
+      at error (middleware/errorHandler.js:13:17)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:71:5)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at Function.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:67:12)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at Function.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at node_modules/express/lib/router/index.js:646:15
+      at next (node_modules/express/lib/router/index.js:265:14)
+      at next (node_modules/express/lib/router/route.js:141:14)
+      at next (controllers/adminController.js:349:16)
+
+[0mPATCH /api/v1/admin/payouts/6a81fde1984fd995cb159068/release [33m400[0m 21.510 ms - 410[0m
+[0mPOST /api/v1/payments/refund/6a81fde2984fd995cb159082 [32m200[0m 37.663 ms - 533[0m
+[0mPOST /api/v1/payments/refund/6a81fde3984fd995cb15909c [32m200[0m 42.978 ms - 524[0m
+[0mPOST /api/v1/payments/refund/6a81fde4984fd995cb1590b6 [32m200[0m 35.759 ms - 524[0m
+  console.error
+    ERROR 💥: AppError: Payment is already fully refunded
+        at D:\PickNDrop\p n d\backend\controllers\paymentController.js:392:52
+        at processTicksAndRejections (node:internal/process/task_queues:105:5) {
+      statusCode: 400,
+      status: 'fail',
+      isOperational: true
+    }
+
+    [0m [90m 11 |[39m     [90m// Log error in development[39m
+     [90m 12 |[39m     [36mif[39m (process[33m.[39menv[33m.[39m[33mNODE_ENV[39m [33m===[39m [32m'development'[39m) {
+    [31m[1m>[22m[39m[90m 13 |[39m         console[33m.[39merror([32m'ERROR 💥:'[39m[33m,[39m err)[33m;[39m
+     [90m    |[39m                 [31m[1m^[22m[39m
+     [90m 14 |[39m         [36mreturn[39m res[33m.[39mstatus(err[33m.[39mstatusCode)[33m.[39mjson({
+     [90m 15 |[39m             success[33m:[39m [36mfalse[39m[33m,[39m
+     [90m 16 |[39m             status[33m:[39m err[33m.[39mstatus[33m,[39m[0m
+
+      at error (middleware/errorHandler.js:13:17)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:71:5)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at Function.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:67:12)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at Function.process_params (node_modules/express/lib/router/index.js:346:12)
+      at Immediate.next (node_modules/express/lib/router/index.js:280:10)
+      at Immediate._onImmediate (node_modules/express/lib/router/index.js:646:15)
+
+[0mPOST /api/v1/payments/refund/6a81fde4984fd995cb1590b6 [33m400[0m 23.978 ms - 350[0m
+  console.log
+    ✅ MongoDB Connected: ac-hhif7st-shard-00-00.hkxyhzw.mongodb.net
+
+      at log (config/db.js:10:15)
+
+  console.error
+    ERROR 💥: AppError: Access denied. This route is restricted to: admin
+        at D:\PickNDrop\p n d\backend\middleware\auth.js:57:17
+        at Layer.handle [as handle_request] (D:\PickNDrop\p n d\backend\node_modules\express\lib\router\layer.js:95:5)
+        at trim_prefix (D:\PickNDrop\p n d\backend\node_modules\express\lib\router\index.js:328:13)
+        at D:\PickNDrop\p n d\backend\node_modules\express\lib\router\index.js:286:9
+        at Function.process_params (D:\PickNDrop\p n d\backend\node_modules\express\lib\router\index.js:346:12)
+        at next (D:\PickNDrop\p n d\backend\node_modules\express\lib\router\index.js:280:10)
+        at next (D:\PickNDrop\p n d\backend\middleware\auth.js:46:5)
+        at processTicksAndRejections (node:internal/process/task_queues:105:5) {
+      statusCode: 403,
+      status: 'fail',
+      isOperational: true
+    }
+
+    [0m [90m 11 |[39m     [90m// Log error in development[39m
+     [90m 12 |[39m     [36mif[39m (process[33m.[39menv[33m.[39m[33mNODE_ENV[39m [33m===[39m [32m'development'[39m) {
+    [31m[1m>[22m[39m[90m 13 |[39m         console[33m.[39merror([32m'ERROR 💥:'[39m[33m,[39m err)[33m;[39m
+     [90m    |[39m                 [31m[1m^[22m[39m
+     [90m 14 |[39m         [36mreturn[39m res[33m.[39mstatus(err[33m.[39mstatusCode)[33m.[39mjson({
+     [90m 15 |[39m             success[33m:[39m [36mfalse[39m[33m,[39m
+     [90m 16 |[39m             status[33m:[39m err[33m.[39mstatus[33m,[39m[0m
+
+      at error (middleware/errorHandler.js:13:17)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:71:5)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at Function.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:67:12)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at Function.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at node_modules/express/lib/router/index.js:646:15
+      at next (node_modules/express/lib/router/index.js:265:14)
+      at next (middleware/auth.js:56:20)
+      at Layer.handle [as handle_request] (node_modules/express/lib/router/layer.js:95:5)
+      at trim_prefix (node_modules/express/lib/router/index.js:328:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at Function.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at next (middleware/auth.js:46:5)
+
+[0mGET /api/v1/admin/dashboard [33m403[0m 12.557 ms - 972[0m
+  console.error
+    ERROR 💥: AppError: Access denied. This route is restricted to: admin
+        at D:\PickNDrop\p n d\backend\middleware\auth.js:57:17
+        at Layer.handle [as handle_request] (D:\PickNDrop\p n d\backend\node_modules\express\lib\router\layer.js:95:5)
+        at trim_prefix (D:\PickNDrop\p n d\backend\node_modules\express\lib\router\index.js:328:13)
+        at D:\PickNDrop\p n d\backend\node_modules\express\lib\router\index.js:286:9
+        at Function.process_params (D:\PickNDrop\p n d\backend\node_modules\express\lib\router\index.js:346:12)
+        at next (D:\PickNDrop\p n d\backend\node_modules\express\lib\router\index.js:280:10)
+        at next (D:\PickNDrop\p n d\backend\middleware\auth.js:46:5)
+        at processTicksAndRejections (node:internal/process/task_queues:105:5) {
+      statusCode: 403,
+      status: 'fail',
+      isOperational: true
+    }
+
+    [0m [90m 11 |[39m     [90m// Log error in development[39m
+     [90m 12 |[39m     [36mif[39m (process[33m.[39menv[33m.[39m[33mNODE_ENV[39m [33m===[39m [32m'development'[39m) {
+    [31m[1m>[22m[39m[90m 13 |[39m         console[33m.[39merror([32m'ERROR 💥:'[39m[33m,[39m err)[33m;[39m
+     [90m    |[39m                 [31m[1m^[22m[39m
+     [90m 14 |[39m         [36mreturn[39m res[33m.[39mstatus(err[33m.[39mstatusCode)[33m.[39mjson({
+     [90m 15 |[39m             success[33m:[39m [36mfalse[39m[33m,[39m
+     [90m 16 |[39m             status[33m:[39m err[33m.[39mstatus[33m,[39m[0m
+
+      at error (middleware/errorHandler.js:13:17)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:71:5)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at Function.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:67:12)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at Function.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at node_modules/express/lib/router/index.js:646:15
+      at next (node_modules/express/lib/router/index.js:265:14)
+      at next (middleware/auth.js:56:20)
+      at Layer.handle [as handle_request] (node_modules/express/lib/router/layer.js:95:5)
+      at trim_prefix (node_modules/express/lib/router/index.js:328:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at Function.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at next (middleware/auth.js:46:5)
+
+[0mGET /api/v1/admin/dashboard [33m403[0m 7.657 ms - 972[0m
+[0mGET /api/v1/admin/dashboard [32m200[0m 43.228 ms - 262[0m
+  console.error
+    ERROR 💥: AppError: Access denied. This route is restricted to: renter
+        at D:\PickNDrop\p n d\backend\middleware\auth.js:57:17
+        at Layer.handle [as handle_request] (D:\PickNDrop\p n d\backend\node_modules\express\lib\router\layer.js:95:5)
+        at next (D:\PickNDrop\p n d\backend\node_modules\express\lib\router\route.js:149:13)
+        at Route.dispatch (D:\PickNDrop\p n d\backend\node_modules\express\lib\router\route.js:119:3)
+        at Layer.handle [as handle_request] (D:\PickNDrop\p n d\backend\node_modules\express\lib\router\layer.js:95:5)
+        at D:\PickNDrop\p n d\backend\node_modules\express\lib\router\index.js:284:15
+        at Function.process_params (D:\PickNDrop\p n d\backend\node_modules\express\lib\router\index.js:346:12)
+        at next (D:\PickNDrop\p n d\backend\node_modules\express\lib\router\index.js:280:10)
+        at next (D:\PickNDrop\p n d\backend\middleware\auth.js:46:5)
+        at processTicksAndRejections (node:internal/process/task_queues:105:5) {
+      statusCode: 403,
+      status: 'fail',
+      isOperational: true
+    }
+
+    [0m [90m 11 |[39m     [90m// Log error in development[39m
+     [90m 12 |[39m     [36mif[39m (process[33m.[39menv[33m.[39m[33mNODE_ENV[39m [33m===[39m [32m'development'[39m) {
+    [31m[1m>[22m[39m[90m 13 |[39m         console[33m.[39merror([32m'ERROR 💥:'[39m[33m,[39m err)[33m;[39m
+     [90m    |[39m                 [31m[1m^[22m[39m
+     [90m 14 |[39m         [36mreturn[39m res[33m.[39mstatus(err[33m.[39mstatusCode)[33m.[39mjson({
+     [90m 15 |[39m             success[33m:[39m [36mfalse[39m[33m,[39m
+     [90m 16 |[39m             status[33m:[39m err[33m.[39mstatus[33m,[39m[0m
+
+      at error (middleware/errorHandler.js:13:17)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:71:5)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at Function.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:67:12)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at Function.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at node_modules/express/lib/router/index.js:646:15
+      at next (node_modules/express/lib/router/index.js:265:14)
+      at next (node_modules/express/lib/router/route.js:141:14)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:67:12)
+      at next (node_modules/express/lib/router/route.js:147:13)
+      at next (middleware/auth.js:56:20)
+      at Layer.handle [as handle_request] (node_modules/express/lib/router/layer.js:95:5)
+      at next (node_modules/express/lib/router/route.js:149:13)
+      at Route.dispatch (node_modules/express/lib/router/route.js:119:3)
+      at Layer.handle [as handle_request] (node_modules/express/lib/router/layer.js:95:5)
+      at node_modules/express/lib/router/index.js:284:15
+      at Function.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at next (middleware/auth.js:46:5)
+
+[0mGET /api/v1/vehicles/renter/my-vehicles [33m403[0m 8.041 ms - 1199[0m
+[0mGET /api/v1/vehicles/renter/my-vehicles [32m200[0m 15.396 ms - 73[0m
+  console.log
+    ✅ MongoDB Connected: ac-hhif7st-shard-00-00.hkxyhzw.mongodb.net
+
+      at log (config/db.js:10:15)
+
+[0mPOST /api/v1/payments/create-order [32m200[0m 52.183 ms - 225[0m
+[0mPOST /api/v1/payments/create-order [32m200[0m 29.410 ms - 225[0m
+[0mPOST /api/v1/payments/verify [32m200[0m 95.106 ms - 2580[0m
+[0mPOST /api/v1/payments/create-order [32m200[0m 28.354 ms - 225[0m
+  console.error
+    ERROR 💥: AppError: Payment verification failed. Invalid signature.
+        at D:\PickNDrop\p n d\backend\controllers\paymentController.js:162:21
+        at fn (D:\PickNDrop\p n d\backend\utils\catchAsync.js:7:9)
+        at Layer.handle [as handle_request] (D:\PickNDrop\p n d\backend\node_modules\express\lib\router\layer.js:95:5)
+        at next (D:\PickNDrop\p n d\backend\node_modules\express\lib\router\route.js:149:13)
+        at next (D:\PickNDrop\p n d\backend\middleware\auth.js:60:9)
+        at Layer.handle [as handle_request] (D:\PickNDrop\p n d\backend\node_modules\express\lib\router\layer.js:95:5)
+        at next (D:\PickNDrop\p n d\backend\node_modules\express\lib\router\route.js:149:13)
+        at Route.dispatch (D:\PickNDrop\p n d\backend\node_modules\express\lib\router\route.js:119:3)
+        at Layer.handle [as handle_request] (D:\PickNDrop\p n d\backend\node_modules\express\lib\router\layer.js:95:5)
+        at D:\PickNDrop\p n d\backend\node_modules\express\lib\router\index.js:284:15
+        at Function.process_params (D:\PickNDrop\p n d\backend\node_modules\express\lib\router\index.js:346:12)
+        at next (D:\PickNDrop\p n d\backend\node_modules\express\lib\router\index.js:280:10)
+        at next (D:\PickNDrop\p n d\backend\middleware\auth.js:46:5)
+        at processTicksAndRejections (node:internal/process/task_queues:105:5) {
+      statusCode: 400,
+      status: 'fail',
+      isOperational: true
+    }
+
+    [0m [90m 11 |[39m     [90m// Log error in development[39m
+     [90m 12 |[39m     [36mif[39m (process[33m.[39menv[33m.[39m[33mNODE_ENV[39m [33m===[39m [32m'development'[39m) {
+    [31m[1m>[22m[39m[90m 13 |[39m         console[33m.[39merror([32m'ERROR 💥:'[39m[33m,[39m err)[33m;[39m
+     [90m    |[39m                 [31m[1m^[22m[39m
+     [90m 14 |[39m         [36mreturn[39m res[33m.[39mstatus(err[33m.[39mstatusCode)[33m.[39mjson({
+     [90m 15 |[39m             success[33m:[39m [36mfalse[39m[33m,[39m
+     [90m 16 |[39m             status[33m:[39m err[33m.[39mstatus[33m,[39m[0m
+
+      at error (middleware/errorHandler.js:13:17)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:71:5)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at Function.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:67:12)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at Function.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at node_modules/express/lib/router/index.js:646:15
+      at next (node_modules/express/lib/router/index.js:265:14)
+      at next (node_modules/express/lib/router/route.js:141:14)
+      at next (controllers/paymentController.js:162:16)
+      at fn (utils/catchAsync.js:7:9)
+      at Layer.handle [as handle_request] (node_modules/express/lib/router/layer.js:95:5)
+      at next (node_modules/express/lib/router/route.js:149:13)
+      at next (middleware/auth.js:60:9)
+      at Layer.handle [as handle_request] (node_modules/express/lib/router/layer.js:95:5)
+      at next (node_modules/express/lib/router/route.js:149:13)
+      at Route.dispatch (node_modules/express/lib/router/route.js:119:3)
+      at Layer.handle [as handle_request] (node_modules/express/lib/router/layer.js:95:5)
+      at node_modules/express/lib/router/index.js:284:15
+      at Function.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at next (middleware/auth.js:46:5)
+
+[0mPOST /api/v1/payments/verify [33m400[0m 18.677 ms - 1570[0m
+  console.log
+    ✅ MongoDB Connected: ac-hhif7st-shard-00-00.hkxyhzw.mongodb.net
+
+      at log (config/db.js:10:15)
+
+[0mPOST /api/v1/auth/register [32m201[0m 438.980 ms - 620[0m
+  console.error
+    ERROR 💥: AppError: An account with this email already exists.
+        at D:\PickNDrop\p n d\backend\controllers\authController.js:64:21
+        at processTicksAndRejections (node:internal/process/task_queues:105:5) {
+      statusCode: 409,
+      status: 'fail',
+      isOperational: true
+    }
+
+    [0m [90m 11 |[39m     [90m// Log error in development[39m
+     [90m 12 |[39m     [36mif[39m (process[33m.[39menv[33m.[39m[33mNODE_ENV[39m [33m===[39m [32m'development'[39m) {
+    [31m[1m>[22m[39m[90m 13 |[39m         console[33m.[39merror([32m'ERROR 💥:'[39m[33m,[39m err)[33m;[39m
+     [90m    |[39m                 [31m[1m^[22m[39m
+     [90m 14 |[39m         [36mreturn[39m res[33m.[39mstatus(err[33m.[39mstatusCode)[33m.[39mjson({
+     [90m 15 |[39m             success[33m:[39m [36mfalse[39m[33m,[39m
+     [90m 16 |[39m             status[33m:[39m err[33m.[39mstatus[33m,[39m[0m
+
+      at error (middleware/errorHandler.js:13:17)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:71:5)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at Function.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:67:12)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at Function.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at node_modules/express/lib/router/index.js:646:15
+      at next (node_modules/express/lib/router/index.js:265:14)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:67:12)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at Function.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at next (node_modules/express/lib/router/route.js:141:14)
+      at next (controllers/authController.js:64:16)
+
+[0mPOST /api/v1/auth/register [33m409[0m 16.357 ms - 364[0m
+[0mPOST /api/v1/auth/register [33m422[0m 2.277 ms - 133[0m
+[0mPOST /api/v1/auth/login [32m200[0m 315.271 ms - 589[0m
+  console.error
+    ERROR 💥: AppError: Invalid email or password.
+        at D:\PickNDrop\p n d\backend\controllers\authController.js:96:21 {
+      statusCode: 401,
+      status: 'fail',
+      isOperational: true
+    }
+
+    [0m [90m 11 |[39m     [90m// Log error in development[39m
+     [90m 12 |[39m     [36mif[39m (process[33m.[39menv[33m.[39m[33mNODE_ENV[39m [33m===[39m [32m'development'[39m) {
+    [31m[1m>[22m[39m[90m 13 |[39m         console[33m.[39merror([32m'ERROR 💥:'[39m[33m,[39m err)[33m;[39m
+     [90m    |[39m                 [31m[1m^[22m[39m
+     [90m 14 |[39m         [36mreturn[39m res[33m.[39mstatus(err[33m.[39mstatusCode)[33m.[39mjson({
+     [90m 15 |[39m             success[33m:[39m [36mfalse[39m[33m,[39m
+     [90m 16 |[39m             status[33m:[39m err[33m.[39mstatus[33m,[39m[0m
+
+      at error (middleware/errorHandler.js:13:17)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:71:5)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at Function.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:67:12)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at Function.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at node_modules/express/lib/router/index.js:646:15
+      at next (node_modules/express/lib/router/index.js:265:14)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:67:12)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at Function.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at next (node_modules/express/lib/router/route.js:141:14)
+      at next (controllers/authController.js:96:16)
+
+[0mPOST /api/v1/auth/login [33m401[0m 288.627 ms - 256[0m
+
+FAIL tests/booking.test.js (5.025 s)
+  Booking Endpoints
+    POST /api/v1/bookings
+      √ should create a booking successfully (1010 ms)
+      × should reject overlapping bookings (867 ms)
+
+  ● Booking Endpoints › POST /api/v1/bookings › should reject overlapping bookings
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /already booked/i
+    Received string:  "This vehicle is temporarily reserved by another user. Please try again in ~10 minute(s)."
+
+    [0m [90m 129 |[39m             expect(res[33m.[39mstatusCode)[33m.[39mtoBe([35m409[39m)[33m;[39m
+     [90m 130 |[39m             expect(res[33m.[39mbody[33m.[39msuccess)[33m.[39mtoBe([36mfalse[39m)[33m;[39m
+    [31m[1m>[22m[39m[90m 131 |[39m             expect(res[33m.[39mbody[33m.[39mmessage)[33m.[39mtoMatch([35m/already booked/i[39m)[33m;[39m
+     [90m     |[39m                                      [31m[1m^[22m[39m
+     [90m 132 |[39m         })[33m;[39m
+     [90m 133 |[39m     })[33m;[39m
+     [90m 134 |[39m })[33m;[39m[0m
+
+      at Object.toMatch (tests/booking.test.js:131:38)
+
+PASS tests/admin.test.js (6.951 s)
+  Admin Endpoints
+    PATCH /api/v1/admin/payouts/:id/release
+      √ should release full payout successfully (1076 ms)
+      √ should reject partial payout (983 ms)
+    POST /api/v1/payments/refund/:id
+      √ should process partial refund successfully (976 ms)
+      √ should process full refund successfully (1027 ms)
+      √ should reject duplicate full refund (1025 ms)
+
+PASS tests/rbac.test.js (6.265 s)
+  Role-Based Access Control (RBAC)
+    Admin Routes Protection
+      √ should deny buyer access to admin dashboard (969 ms)
+      √ should deny renter access to admin dashboard (812 ms)
+      √ should allow admin access to admin dashboard (840 ms)
+    Renter Routes Protection
+      √ should deny buyer access to renter vehicles (803 ms)
+      √ should allow renter access to renter vehicles (908 ms)
+
+PASS tests/payment.test.js
+  Payment Endpoints
+    POST /api/v1/payments/create-order
+      √ should create a payment order successfully (836 ms)
+    POST /api/v1/payments/verify
+      √ should verify payment and confirm booking (798 ms)
+      √ should reject invalid signature (707 ms)
+
+PASS tests/auth.test.js
+  Auth Endpoints
+    POST /api/v1/auth/register
+      √ should register a new user successfully (495 ms)
+      √ should reject duplicate email (440 ms)
+      √ should reject weak password (no digit) (38 ms)
+    POST /api/v1/auth/login
+      √ should login successfully with correct credentials (667 ms)
+      √ should reject incorrect password (614 ms)
+
+PASS tests/passwordValidator.test.js
+  Password Validator
+    √ should reject passwords shorter than 8 characters (2 ms)
+    √ should reject passwords without a digit (1 ms)
+    √ should reject empty passwords (1 ms)
+    √ should accept valid passwords (2 ms)
+
+Test Suites: 1 failed, 5 passed, 6 total
+Tests:       1 failed, 23 passed, 24 total
+Snapshots:   0 total
+Time:        27.515 s
+Ran all test suites.

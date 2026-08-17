@@ -61,7 +61,8 @@ const BuyerProfilePage = () => {
         e.preventDefault();
         if (!pwForm.currentPassword || !pwForm.newPassword) { toast.error('All password fields are required'); return; }
         if (pwForm.newPassword !== pwForm.confirmPassword) { toast.error('New passwords do not match'); return; }
-        if (pwForm.newPassword.length < 6) { toast.error('Password must be at least 6 characters'); return; }
+        if (pwForm.newPassword.length < 8) { toast.error('Password must be at least 8 characters'); return; }
+        if (!/\d/.test(pwForm.newPassword)) { toast.error('Password must contain at least one number'); return; }
         setPwSaving(true);
         try {
             await authAPI.changePassword({ currentPassword: pwForm.currentPassword, newPassword: pwForm.newPassword });
