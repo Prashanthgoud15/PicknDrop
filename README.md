@@ -111,8 +111,8 @@ For complete local setup, environment variables, database configuration, third-p
 
 ## 🌐 Demo
 
-**Live Application:** `[Deployment URL Here]`  
-**Repository:** `[Repository URL Here]`
+**Live Application:** ``  
+**Repository:** `https://github.com/Prashanthgoud15/PicknDrop`
 
 > **Note:** Razorpay is currently configured in Test Mode for demonstration purposes.
 
