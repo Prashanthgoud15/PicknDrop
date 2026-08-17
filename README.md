@@ -1,109 +1,223 @@
 <div align="center">
   <h1>🚗 PickNDrop</h1>
-  <p><strong>A Premium Peer-to-Peer Vehicle Rental Marketplace</strong></p>
+  <h3>Peer-to-Peer Vehicle Rental Marketplace</h3>
   
+  <p>PickNDrop is a full-stack peer-to-peer vehicle rental platform that connects vehicle owners with renters through a digital rental workflow covering vehicle discovery, booking, payments, KYC verification, rental extensions, returns, reviews, and admin moderation.</p>
+  
+  > **Rent a Vehicle. Go Anywhere.**
+
   ![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)
   ![Node.js](https://img.shields.io/badge/Node.js-18+-339933?style=for-the-badge&logo=node.js&logoColor=white)
   ![MongoDB](https://img.shields.io/badge/MongoDB-Latest-47A248?style=for-the-badge&logo=mongodb&logoColor=white)
   ![Razorpay](https://img.shields.io/badge/Razorpay-Secure-02042B?style=for-the-badge&logo=razorpay&logoColor=white)
 </div>
 
-<br />
+---
 
-PickNDrop is a full-stack, peer-to-peer vehicle rental platform designed to bridge the gap between vehicle owners and renters in India. It provides a secure, transparent, and fully digital workflow for discovering, booking, and managing vehicle rentals.
+## 📖 Project Overview
+
+PickNDrop provides a multi-role rental marketplace where:
+- **Buyers** discover and book vehicles.
+- **Renters** (vehicle owners) manage listings and rental requests.
+- **Admins** manage KYC, vehicle approvals, payments, refunds, and platform operations.
 
 ---
 
-## ✨ Why PickNDrop?
+## ✨ Key Features
 
-While evaluating existing vehicle rental platforms, I noticed recurring gaps in the product experience:
-- 📉 **Fragmented booking flows** and unclear handoffs between renters and buyers.
-- 🔓 **Weak trust signals** regarding verification, payment confidence, and accountability.
-- 🙈 **Limited visibility** during approvals, active rides, and returns.
+### 🚗 Vehicle Discovery
+- Vehicle browsing
+- Search/filtering
+- Vehicle details
+- Availability
 
-**PickNDrop** was built to solve these real-world issues by introducing a complete booking lifecycle, strict role-based workflows, and secure payment orchestration.
+### 📅 Booking
+- Date-based bookings
+- Booking lifecycle
+- Overlap prevention
+- Booking status management
+
+### 💳 Payments
+- Razorpay integration
+- Order creation
+- Server-side payment signature verification
+- Payment tracking
+- Refund handling
+- Extension payments
+- Platform commission
+
+### 📄 KYC
+- Document upload
+- File validation
+- Cloudinary storage
+- Admin document review
+- Approval/rejection workflow
+
+### 🔄 Rental Workflow
+- Booking
+- Payment
+- Handoff
+- Active rental
+- Extension
+- Return
+- Completion
+- Admin payout approval
+
+### ⭐ Reviews
+- Reviews
+- Ratings
+- Average rating
+
+### 👨‍💼 Admin
+- User management
+- KYC verification
+- Vehicle approval
+- Booking management
+- Payment/refund management
+- Payout management
 
 ---
 
-## 🚀 Features at a Glance
+## 👥 User Roles
 
-### 🧑‍💻 For Buyers (Renters)
-- **Seamless Discovery**: Browse verified vehicles with advanced filtering.
-- **Secure Booking**: Book and pay online instantly via Razorpay.
-- **Trip Management**: Request trip extensions and manage active rentals from a clean dashboard.
+| Role | Main Responsibilities |
+|------|-----------------------|
+| **Buyer** | Discover vehicles, make bookings, payments, extensions and reviews |
+| **Renter** | List vehicles, manage bookings, handle rental/return workflows and earnings |
+| **Admin** | Manage users, KYC, vehicles, bookings, payments, refunds and payouts |
 
-### 🔑 For Vehicle Owners
-- **Listing Management**: Easily list vehicles and set pricing.
-- **Booking Controls**: Approve or reject booking requests with full visibility into buyer profiles.
-- **Handoff Workflow**: Securely confirm vehicle handoffs and returns.
+---
 
-### 🛡️ For Admins
-- **Trust & Safety**: Moderate users through a dedicated KYC document review system.
-- **Platform Quality**: Approve or reject vehicle listings before they go public.
-- **Financial Oversight**: Manage payouts and platform commissions.
+## 🔄 Rental Lifecycle
+
+```text
+Vehicle Listing
+      ↓
+Admin Approval
+      ↓
+Vehicle Discovery
+      ↓
+Booking Request
+      ↓
+Razorpay Payment
+      ↓
+Booking Confirmation
+      ↓
+Vehicle Handoff
+      ↓
+Active Rental
+      ↓
+Return
+      ↓
+Admin Review
+      ↓
+Payout Approval
+      ↓
+Completion
+```
 
 ---
 
 ## 🛠️ Tech Stack
 
-**Frontend**
-- ⚛️ **React 19** + **Vite 7** for a blazing-fast UI.
-- 🎨 **Tailwind CSS** + **Framer Motion** for premium, glassmorphic aesthetics and micro-animations.
-- 🛣️ **React Router** for seamless navigation.
+**Frontend**  
+React 19 · Vite · Tailwind CSS · Framer Motion · React Router · Axios
 
-**Backend**
-- 🟢 **Node.js** + **Express** for a robust API layer.
-- 🍃 **MongoDB** + **Mongoose** for flexible data modeling.
-- 💳 **Razorpay** for secure payment orchestration and signature verification.
-- ☁️ **Cloudinary** for media storage & **Nodemailer** for transactional emails.
+**Backend**  
+Node.js · Express.js · MongoDB · Mongoose
 
----
+**Integrations**  
+Razorpay · Cloudinary · Nodemailer
 
-## 🔒 Security & Reliability
+**Security**  
+JWT · bcrypt · Helmet · CORS · Rate Limiting
 
-PickNDrop isn't just a CRUD app; it's built with production-grade security in mind:
-- **Authentication**: JWT-based auth with strict role-based access control (RBAC).
-- **Data Integrity**: Password hashing with bcrypt and Razorpay signature verification.
-- **Hardening**: Helmet security headers, CORS configuration, and API rate limiting.
-- **Resilience**: Centralized async error handling and validated request flows.
+**Testing**  
+Jest · MongoDB Memory Server
 
 ---
 
-## 🚦 Quick Start
+## ⚙️ Engineering Highlights
 
-### 1. Clone the repository
+- JWT authentication and protected routes
+- Role-based authorization
+- Server-side Razorpay signature verification
+- Booking overlap prevention
+- Refund idempotency
+- Password validation
+- File type and size validation
+- Protected KYC document access
+- API rate limiting
+- Centralized error handling
+- Environment-based secret management
+- Financial state validation
+- Admin-only operational controls
+
+---
+
+## 🧪 Testing
+
+**24 / 24 automated tests passing**
+
+Tested areas include:
+- Authentication
+- Password validation
+- Role-based access control
+- Booking conflict prevention
+- Payment signature verification
+- Refund idempotency
+- Admin authorization
+
+Frontend production build verified successfully.
+
+---
+
+## 🏗️ Architecture
+
+```text
+                    PickNDrop
+                        │
+              ┌─────────┴─────────┐
+              │                   │
+        React Frontend       Express Backend
+              │                   │
+           REST API          ┌─────┴─────┐
+                             │           │
+                          MongoDB   External Services
+                                      │
+                            ┌─────────┼─────────┐
+                            │         │         │
+                         Razorpay Cloudinary Nodemailer
+```
+
+---
+
+## 🚀 Getting Started
+
 ```bash
 git clone https://github.com/yourusername/picknddrop.git
 cd picknddrop
 ```
 
-### 2. Backend Setup
-```bash
-cd backend
-npm install
-# Create a .env file based on .env.example
-npm run dev
-```
-
-### 3. Frontend Setup
-```bash
-cd frontend
-npm install
-# Create a .env file based on .env.example
-npm run dev
-```
-
-> **Note:** The frontend runs on `http://localhost:5173` and the backend on `http://localhost:5000`.
+For complete local setup, environment variables, database configuration, third-party services, and troubleshooting, see **[QUICKSTART.md](./QUICKSTART.md)**.
 
 ---
 
-## 🧠 What I Learned
+## 🌐 Demo
 
-Building PickNDrop strengthened my end-to-end product engineering skills in ways that matter:
-- **System Design**: Architecting multi-role systems where buyers, owners, and admins have distinct permissions and UX.
-- **State Machines**: Modeling real business workflows as state transitions (Booking → Extension → Return → Completion).
-- **FinTech Integration**: Safely integrating payment gateways, handling order creation, and verifying webhook signatures.
-- **API Resilience**: Building robust API layers with middleware-driven validation, error boundaries, and access control.
-- **Product Sense**: Converting ambiguous real-world process gaps into clear product behavior and user feedback.
+**Live Application:** `[Deployment URL Here]`  
+**GitHub Repository:** `[Repository URL Here]`
 
-PickNDrop is a problem-driven full-stack product with real workflow complexity, security considerations, and user trust built into its core architecture.
+> **Note:** Razorpay is currently configured in Test Mode for demonstration purposes.
+
+---
+
+## 📸 Screenshot
+
+<!-- Add project screenshot/GIF here after deployment -->
+
+---
+
+## 🎯 Project Focus
+
+PickNDrop focuses on the trust and coordination challenges of peer-to-peer vehicle rentals through identity verification, controlled booking states, payment verification, rental tracking, return confirmation, and admin moderation.
