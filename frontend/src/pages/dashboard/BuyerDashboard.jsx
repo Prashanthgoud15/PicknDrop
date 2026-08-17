@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
 import { bookingAPI, vehicleAPI } from '../../api/services';
 import { SkeletonCard } from '../../components/Loader';
+import toast from 'react-hot-toast';
 
 const StatCard = ({ icon, label, value, color, link, delay = 0 }) => (
     <motion.div
@@ -42,6 +43,29 @@ const BuyerDashboard = () => {
             .catch(() => { })
             .finally(() => setLoading(false));
     }, []);
+
+    const handleShare = async () => {
+        const shareData = {
+            title: 'PickNDrop',
+            text: 'Check out PickNDrop, a peer-to-peer vehicle rental platform.',
+            url: window.location.origin,
+        };
+
+        if (navigator.share) {
+            try {
+                await navigator.share(shareData);
+            } catch (err) {
+                // User cancelled or share failed, ignore
+            }
+        } else {
+            try {
+                await navigator.clipboard.writeText(window.location.origin);
+                toast.success('Link copied! Share PickNDrop with your friends.');
+            } catch (err) {
+                toast.error('Failed to copy link.');
+            }
+        }
+    };
 
     const pending = bookings.filter(b => b.bookingStatus === 'pending').length;
     const active = bookings.filter(b => b.bookingStatus === 'approved').length;
@@ -141,11 +165,11 @@ const BuyerDashboard = () => {
                     <div className="relative overflow-hidden bg-emerald-600 rounded-2xl p-8 text-white group shadow-xl shadow-emerald-500/20">
                         <div className="absolute top-0 right-0 -translate-y-1/3 translate-x-1/4 w-32 h-32 bg-white/10 rounded-full blur-2xl group-hover:scale-125 transition-transform duration-700" />
                         <div className="relative z-10 text-center md:text-left">
-                            <span className="inline-block px-3 py-1 rounded-full bg-white/20 text-white text-[9px] font-bold uppercase tracking-widest mb-4">Refer & Earn</span>
-                            <h3 className="text-2xl font-bold mb-3 leading-tight">Grt ₹500 for every <br className="hidden md:block" />friend you refer</h3>
-                            <p className="text-emerald-50 text-sm mb-8 font-medium leading-relaxed opacity-80">Both you and your friend get credits on their first successful rental.</p>
-                            <button className="w-full py-3 rounded-xl bg-white text-emerald-600 font-bold text-sm shadow-lg hover:bg-emerald-50 transition-colors">
-                                Invite Friends
+                            <span className="inline-block px-3 py-1 rounded-full bg-white/20 text-white text-[9px] font-bold uppercase tracking-widest mb-4">Share PickNDrop</span>
+                            <h3 className="text-2xl font-bold mb-3 leading-tight">Share PickNDrop with <br className="hidden md:block" />your friends</h3>
+                            <p className="text-emerald-50 text-sm mb-8 font-medium leading-relaxed opacity-80">Invite your friends to explore vehicles and rentals on PickNDrop.</p>
+                            <button onClick={handleShare} className="w-full py-3 rounded-xl bg-white text-emerald-600 font-bold text-sm shadow-lg hover:bg-emerald-50 transition-colors">
+                                Share PickNDrop
                             </button>
                         </div>
                     </div>
@@ -160,9 +184,9 @@ const BuyerDashboard = () => {
                             </div>
                         </div>
                         <p className="text-slate-500 text-sm mb-8 font-medium leading-relaxed">Having issues with your booking or vehicle? We're here to help.</p>
-                        <button className="w-full py-3 rounded-xl border border-slate-200 text-slate-700 font-bold text-sm hover:bg-slate-50 transition-all">
-                            Chat with us
-                        </button>
+                        <a href="tel:+917842432439" className="block text-center w-full py-3 rounded-xl border border-slate-200 text-slate-700 font-bold text-sm hover:bg-slate-50 transition-all">
+                            Contact Support
+                        </a>
                     </div>
                 </div>
             </div>

@@ -60,6 +60,7 @@ export const adminAPI = {
     getUsers: (params) => API.get('/admin/users', { params }),
     suspendUser: (id) => API.patch(`/admin/users/${id}/suspend`),
     verifyKYC: (userId) => API.patch(`/admin/users/${userId}/verify-kyc`),
+    rejectKYC: (userId) => API.patch(`/admin/users/${userId}/reject-kyc`),
     getVehicles: (params) => API.get('/admin/vehicles', { params }),
     approveVehicle: (id, data) => API.patch(`/admin/vehicles/${id}/approve`, data),
     getBookings: (params) => API.get('/admin/bookings', { params }),

@@ -41,7 +41,7 @@ export default function Navbar() {
                             <span className="text-gray-900 text-xs font-black">PD</span>
                         </div>
                         <span className="text-lg font-black text-gray-900 tracking-tight">
-                            Pick<span className="text-yellow-500">n</span>Drop
+                            Pick<span className="text-yellow-500">n</span>Drop Rentals
                         </span>
                     </Link>
 

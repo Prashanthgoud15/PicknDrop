@@ -16,6 +16,7 @@ router.get('/dashboard', adminController.getDashboardStats);
 router.get('/users', adminController.getAllUsers);
 router.patch('/users/:id/suspend', adminController.toggleUserSuspension);
 router.patch('/users/:userId/verify-kyc', adminController.verifyKYC);
+router.patch('/users/:userId/reject-kyc', adminController.rejectKYC);
 
 // Vehicle management
 router.get('/vehicles', adminController.getAllVehiclesAdmin);

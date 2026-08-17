@@ -125,6 +125,21 @@ exports.verifyKYC = catchAsync(async (req, res, next) => {
     sendSuccess(res, 200, 'User KYC verified successfully', { user });
 });
 
+// ------- REJECT KYC -------
+exports.rejectKYC = catchAsync(async (req, res, next) => {
+    const { userId } = req.params;
+    const user = await User.findById(userId);
+    if (!user) return next(new AppError('User not found', 404));
+
+    user.isVerified = false;
+    user.isKYCSubmitted = false;
+    // Optionally clear documents so they have to re-upload
+    user.kycDocuments = { aadhaar: '', license: '' };
+    await user.save();
+
+    sendSuccess(res, 200, 'User KYC rejected successfully', { user });
+});
+
 // ------- GET ALL VEHICLES (Admin) -------
 exports.getAllVehiclesAdmin = catchAsync(async (req, res, next) => {
     const { isApproved, page = 1, limit = 20 } = req.query;
@@ -386,7 +401,7 @@ exports.getPublicStats = catchAsync(async (req, res, next) => {
         vehiclesListed: approvedVehicles,
         totalUsers: totalUsers,
         citiesServed: citiesList.filter(c => c).length,
-        avgRating: avgRating[0]?.avgRating || 4.9,
+        avgRating: avgRating[0]?.avgRating || null,
         commissionRate: commissionPercent / 100,
         commissionPercent,
     };

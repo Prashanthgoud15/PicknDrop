@@ -9,8 +9,6 @@ export default function AdminLoginPage() {
     const [form, setForm] = useState({ email: '', password: '' });
     const [loading, setLoading] = useState(false);
     const [showPw, setShowPw] = useState(false);
-    const [attempts, setAttempts] = useState(0);
-    const [locked, setLocked] = useState(false);
 
     // If already logged in as admin, redirect immediately
     if (user?.role === 'admin') {
@@ -21,11 +19,6 @@ export default function AdminLoginPage() {
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        if (locked) {
-            toast.error('Too many failed attempts. Please try again in 5 minutes.');
-            return;
-        }
-
         if (!form.email || !form.password) {
             toast.error('Please enter email and password');
             return;
@@ -33,36 +26,22 @@ export default function AdminLoginPage() {
 
         setLoading(true);
         try {
-            const userData = await login({ email: form.email, password: form.password });
+            const userData = await login({ email: form.email, password: form.password, role: 'admin' });
 
             // Strictly verify this user is actually an admin
             if (userData?.role !== 'admin') {
                 // Log them back out immediately
                 localStorage.removeItem('pnd_token');
                 localStorage.removeItem('pnd_user');
-                setAttempts(a => a + 1);
-                if (attempts + 1 >= 3) {
-                    setLocked(true);
-                    setTimeout(() => setLocked(false), 5 * 60 * 1000);
-                    toast.error('Account locked for 5 minutes after too many failed attempts.');
-                } else {
-                    toast.error('Access denied. Admin credentials only.');
-                }
+                toast.error('Access denied. Admin credentials only.');
                 return;
             }
 
             toast.success('Welcome, Admin 👑');
             navigate('/admin', { replace: true });
         } catch (err) {
-            setAttempts(a => a + 1);
-            if (attempts + 1 >= 3) {
-                setLocked(true);
-                setTimeout(() => setLocked(false), 5 * 60 * 1000);
-                toast.error('Too many failed attempts. Locked for 5 minutes.');
-            } else {
-                const msg = err?.message || err?.data?.message || 'Invalid credentials.';
-                toast.error(msg);
-            }
+            const msg = err?.message || err?.data?.message || 'Invalid credentials.';
+            toast.error(msg);
         } finally {
             setLoading(false);
         }
@@ -95,20 +74,6 @@ export default function AdminLoginPage() {
                     <p className="text-gray-400 text-sm mt-1">Authorised personnel only</p>
                 </div>
 
-                {/* Lockout warning */}
-                {locked && (
-                    <div className="mb-4 p-4 bg-red-900/40 border border-red-700 rounded-xl text-red-300 text-sm text-center">
-                        🔒 Access locked for 5 minutes after too many failed attempts.
-                    </div>
-                )}
-
-                {/* Attempts warning */}
-                {attempts > 0 && !locked && (
-                    <div className="mb-4 p-3 bg-yellow-900/30 border border-yellow-600/40 rounded-xl text-yellow-300 text-xs text-center">
-                        ⚠️ {3 - attempts} attempt{3 - attempts !== 1 ? 's' : ''} remaining before lockout
-                    </div>
-                )}
-
                 <form onSubmit={handleSubmit} className="bg-gray-800 border border-gray-700 rounded-2xl p-6 shadow-2xl space-y-4">
                     <div>
                         <label className="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">
@@ -121,7 +86,6 @@ export default function AdminLoginPage() {
                             placeholder="admin@example.com"
                             value={form.email}
                             onChange={e => setForm(p => ({ ...p, email: e.target.value }))}
-                            disabled={locked}
                             className="w-full px-4 py-3 rounded-xl bg-gray-900 border border-gray-700 text-white placeholder-gray-500 text-sm font-medium focus:outline-none focus:border-yellow-400 focus:ring-2 focus:ring-yellow-400/20 transition-all disabled:opacity-50"
                         />
                     </div>
@@ -138,7 +102,6 @@ export default function AdminLoginPage() {
                                 placeholder="••••••••••"
                                 value={form.password}
                                 onChange={e => setForm(p => ({ ...p, password: e.target.value }))}
-                                disabled={locked}
                                 className="w-full px-4 py-3 pr-12 rounded-xl bg-gray-900 border border-gray-700 text-white placeholder-gray-500 text-sm font-medium focus:outline-none focus:border-yellow-400 focus:ring-2 focus:ring-yellow-400/20 transition-all disabled:opacity-50"
                             />
                             <button
@@ -153,7 +116,7 @@ export default function AdminLoginPage() {
 
                     <button
                         type="submit"
-                        disabled={loading || locked}
+                        disabled={loading}
                         className="w-full py-3 bg-yellow-400 hover:bg-yellow-300 text-gray-900 font-black rounded-xl transition-all shadow-lg shadow-yellow-400/20 disabled:opacity-50 disabled:cursor-not-allowed text-sm mt-2"
                     >
                         {loading ? '🔑 Verifying...' : '🔑 Access Admin Panel'}

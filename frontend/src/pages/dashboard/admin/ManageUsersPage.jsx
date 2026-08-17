@@ -11,12 +11,102 @@ const ROLE_STYLE = {
 
 const formatDate = (d) => d ? new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
 
+const KYCReviewModal = ({ user, onClose, onApprove, onReject, actionLoading }) => {
+    if (!user) return null;
+
+    const aadhaar = user.kycDocuments?.aadhaar;
+    const license = user.kycDocuments?.license;
+
+    return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div className="absolute inset-0 bg-slate-900/55" onClick={onClose} />
+            <div className="relative w-full max-w-xl bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden">
+                <div className="px-6 py-4 border-b border-slate-100 flex items-start justify-between gap-4">
+                    <div>
+                        <h3 className="text-lg font-black text-slate-900">Review KYC Documents</h3>
+                        <p className="text-xs text-slate-500 mt-1">Verify identity documents before approving.</p>
+                    </div>
+                    <button onClick={onClose} className="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-sm font-bold">X</button>
+                </div>
+
+                <div className="p-6 space-y-6">
+                    <div className="bg-slate-50 rounded-xl p-4 grid grid-cols-2 gap-4">
+                        <div>
+                            <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Name</p>
+                            <p className="text-sm font-bold text-slate-900 mt-1">{user.name}</p>
+                        </div>
+                        <div>
+                            <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Role</p>
+                            <p className="text-sm font-bold text-slate-900 mt-1 capitalize">{user.role}</p>
+                        </div>
+                        <div>
+                            <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Email</p>
+                            <p className="text-sm font-bold text-slate-900 mt-1">{user.email}</p>
+                        </div>
+                        <div>
+                            <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Phone</p>
+                            <p className="text-sm font-bold text-slate-900 mt-1">{user.phone}</p>
+                        </div>
+                    </div>
+
+                    <div className="space-y-4">
+                        <div className="flex items-center justify-between p-4 border border-slate-200 rounded-xl">
+                            <div>
+                                <p className="text-sm font-bold text-slate-900">Aadhaar Card</p>
+                                <p className="text-xs text-slate-500 mt-0.5">National Identity Document</p>
+                            </div>
+                            {aadhaar ? (
+                                <a href={aadhaar} target="_blank" rel="noopener noreferrer" className="px-4 py-2 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-lg text-xs font-bold transition-colors">
+                                    View Aadhaar
+                                </a>
+                            ) : (
+                                <span className="text-xs font-bold text-slate-400">Not uploaded</span>
+                            )}
+                        </div>
+                        <div className="flex items-center justify-between p-4 border border-slate-200 rounded-xl">
+                            <div>
+                                <p className="text-sm font-bold text-slate-900">Driving Licence</p>
+                                <p className="text-xs text-slate-500 mt-0.5">Required for renters</p>
+                            </div>
+                            {license ? (
+                                <a href={license} target="_blank" rel="noopener noreferrer" className="px-4 py-2 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-lg text-xs font-bold transition-colors">
+                                    View Licence
+                                </a>
+                            ) : (
+                                <span className="text-xs font-bold text-slate-400">Not uploaded</span>
+                            )}
+                        </div>
+                    </div>
+
+                    <div className="flex gap-3 pt-4 border-t border-slate-100">
+                        <button
+                            onClick={() => onReject(user._id)}
+                            disabled={actionLoading}
+                            className="flex-1 px-4 py-2.5 bg-red-50 text-red-700 hover:bg-red-100 rounded-xl text-sm font-bold transition-colors disabled:opacity-60"
+                        >
+                            {actionLoading === user._id + '_reject_kyc' ? 'Rejecting...' : 'Reject KYC'}
+                        </button>
+                        <button
+                            onClick={() => onApprove(user._id)}
+                            disabled={actionLoading}
+                            className="flex-1 px-4 py-2.5 bg-emerald-500 text-white hover:bg-emerald-600 rounded-xl text-sm font-bold transition-colors disabled:opacity-60"
+                        >
+                            {actionLoading === user._id + '_kyc' ? 'Approving...' : 'Approve KYC'}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
+
 const ManageUsersPage = () => {
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(true);
     const [search, setSearch] = useState('');
     const [roleFilter, setRoleFilter] = useState('all');
     const [actionLoading, setActionLoading] = useState(null);
+    const [reviewUser, setReviewUser] = useState(null);
 
     useEffect(() => {
         adminAPI.getUsers()
@@ -40,8 +130,20 @@ const ManageUsersPage = () => {
         try {
             await adminAPI.verifyKYC(userId);
             setUsers(u => u.map(x => x._id === userId ? { ...x, isVerified: true } : x));
+            setReviewUser(null);
             toast.success('KYC verified!');
         } catch { toast.error('KYC verification failed'); }
+        finally { setActionLoading(null); }
+    };
+
+    const rejectKYC = async (userId) => {
+        setActionLoading(userId + '_reject_kyc');
+        try {
+            await adminAPI.rejectKYC(userId);
+            setUsers(u => u.map(x => x._id === userId ? { ...x, isVerified: false, isKYCSubmitted: false, kycDocuments: { aadhaar: '', license: '' } } : x));
+            setReviewUser(null);
+            toast.success('KYC rejected!');
+        } catch { toast.error('KYC rejection failed'); }
         finally { setActionLoading(null); }
     };
 
@@ -127,10 +229,9 @@ const ManageUsersPage = () => {
                                             {user.isVerified ? (
                                                 <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">✅ Verified</span>
                                             ) : user.isKYCSubmitted ? (
-                                                <button onClick={() => verifyKYC(user._id)}
-                                                    disabled={actionLoading === user._id + '_kyc'}
-                                                    className="text-xs font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full hover:bg-amber-100 transition-all disabled:opacity-60">
-                                                    {actionLoading === user._id + '_kyc' ? '...' : '⏳ Verify'}
+                                                <button onClick={() => setReviewUser(user)}
+                                                    className="text-xs font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full hover:bg-amber-100 transition-all">
+                                                    ⏳ Pending Review
                                                 </button>
                                             ) : (
                                                 <span className="text-xs text-slate-400">— Not submitted</span>
@@ -159,6 +260,16 @@ const ManageUsersPage = () => {
                     </table>
                 </div>
             </div>
+
+            {reviewUser && (
+                <KYCReviewModal
+                    user={reviewUser}
+                    onClose={() => setReviewUser(null)}
+                    onApprove={verifyKYC}
+                    onReject={rejectKYC}
+                    actionLoading={actionLoading}
+                />
+            )}
         </div>
     );
 };

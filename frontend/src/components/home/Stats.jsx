@@ -2,10 +2,10 @@ import { useState, useEffect } from 'react';
 import { adminAPI } from '../../api/services';
 
 const STATS_FALLBACK = [
-    { value: '50k+', label: 'Happy Renters' },
-    { value: '3,200+', label: 'Vehicles Listed' },
-    { value: '450+', label: 'Cities Served' },
-    { value: '4.9★', label: 'Avg. Rating' },
+    { value: '—', label: 'Happy Renters' },
+    { value: '—', label: 'Vehicles Listed' },
+    { value: '—', label: 'Cities Served' },
+    { value: '—', label: 'Avg. Rating' },
 ];
 
 const Stats = () => {
@@ -17,10 +17,10 @@ const Stats = () => {
             .then(res => {
                 const data = res.data.data;
                 const formattedStats = [
-                    { value: `${data.totalUsers}k+`, label: 'Happy Renters' },
+                    { value: `${data.totalUsers}+`, label: 'Happy Renters' },
                     { value: `${data.vehiclesListed}+`, label: 'Vehicles Listed' },
                     { value: `${data.citiesServed}+`, label: 'Cities Served' },
-                    { value: `${data.avgRating}★`, label: 'Avg. Rating' },
+                    { value: data.avgRating ? `${data.avgRating}★` : 'New', label: 'Avg. Rating' },
                 ];
                 setStats(formattedStats);
             })
@@ -40,7 +40,9 @@ const Stats = () => {
                             className={`flex flex-col items-center py-6 px-4 ${i < displayStats.length - 1 ? 'border-r border-gray-200' : ''
                                 }`}
                         >
-                            <span className="text-2xl font-black text-gray-900 tracking-tight">{s.value}</span>
+                            <span className="text-2xl font-black text-gray-900 tracking-tight">
+                                {loading ? <span className="animate-pulse text-gray-300">...</span> : s.value}
+                            </span>
                             <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider mt-1">{s.label}</span>
                         </div>
                     ))}

@@ -25,9 +25,26 @@ const loginLimiter = rateLimit({
     legacyHeaders: false,
 });
 
+// Admin login rate limiter: max 5 attempts per 15 minutes
+const adminLoginLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 5,
+    message: { success: false, message: 'Too many admin login attempts. Please try again later.' },
+    standardHeaders: true,
+    legacyHeaders: false,
+});
+
+// Dynamic login limiter based on role
+const dynamicLoginLimiter = (req, res, next) => {
+    if (req.body.role === 'admin') {
+        return adminLoginLimiter(req, res, next);
+    }
+    return loginLimiter(req, res, next);
+};
+
 // Public routes
 router.post('/register', authController.registerValidation, validate, authController.register);
-router.post('/login', loginLimiter, authController.loginValidation, validate, authController.login);
+router.post('/login', dynamicLoginLimiter, authController.loginValidation, validate, authController.login);
 router.post('/logout', authController.logout);
 router.post('/forgot-password', authController.forgotPassword);
 router.post('/reset-password/:token', authController.resetPassword);
