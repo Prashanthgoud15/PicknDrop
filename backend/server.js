@@ -22,6 +22,9 @@ const adminRoutes = require('./routes/adminRoutes');
 
 const app = express();
 
+// Trust proxy for Render deployment (required for express-rate-limit)
+app.set('trust proxy', 1);
+
 // ─────────────────────────────────────────────
 // CONNECT DATABASE
 // ─────────────────────────────────────────────
